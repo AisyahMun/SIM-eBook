@@ -1,0 +1,2752 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="artifact-type" content="dashboard">
+<meta name="design-style" content="carbon">
+<title>Educational eBook Development System — Interactive Workshop Presentation</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  color-scheme: light;
+  --background: #ffffff;
+  --surface-container-low: #f4f7fb;
+  --surface-container: #edf2f9;
+  --surface-container-high: #dbe6f5;
+  --surface-navy: #0b2e4e;
+  --surface-navy-deep: #071e36;
+  --surface-navy-mid: #102d5b;
+
+  --on-surface: #161616;
+  --on-surface-variant: #4a5568;
+  --on-navy: #ffffff;
+  --on-navy-muted: #bfd4ee;
+
+  --outline: #64748b;
+  --outline-variant: #d0dceb;
+
+  --primary: #0f62fe;
+  --primary-hover: #0043ce;
+  --on-primary: #ffffff;
+  --primary-container: #d0e2ff;
+  --on-primary-container: #002d9c;
+  --secondary: #169fb2;
+  --secondary-container: #ddeff2;
+  --tertiary: #198038;
+  --tertiary-container: #defbe6;
+  --warning: #c76208;
+  --warning-container: #fce4d6;
+  --accent-orange: #f28c28;
+  --accent-blue: #4f81bd;
+  --error: #da1e28;
+  --on-error: #ffffff;
+  --error-container: #fff1f1;
+  --positive: #198038;
+  --focus: #0f62fe;
+
+  --data-1: #0f62fe;
+  --data-2: #169fb2;
+  --data-3: #0b2e4e;
+  --data-4: #f28c28;
+  --data-context: #8d8d8d;
+
+  --font-headline: 'IBM Plex Sans', sans-serif;
+  --font-body: 'IBM Plex Sans', sans-serif;
+  --font-label: 'IBM Plex Mono', monospace;
+
+  --display-size: clamp(1.75rem, 1.4rem + 1.2vw, 2.35rem);
+  --headline-size: clamp(1.25rem, 1.1rem + 0.5vw, 1.55rem);
+  --subhead-size: clamp(1.05rem, 1rem + 0.25vw, 1.2rem);
+  --body-size: clamp(0.9375rem, 0.9rem + 0.15vw, 1rem);
+  --label-size: 0.75rem;
+
+  --space-xs: 0.25rem;
+  --space-sm: 0.5rem;
+  --space-md: 1rem;
+  --space-lg: 1.5rem;
+  --space-xl: 2.5rem;
+  --space-2xl: 4rem;
+
+  --rounded: 0.125rem;
+  --rounded-lg: 0.25rem;
+  --rounded-full: 0.75rem;
+
+  --shadow-1: 0 2px 6px rgb(11 46 78 / 0.1);
+  --shadow-2: 0 8px 24px rgb(11 46 78 / 0.14);
+  --rule: 1px solid var(--outline-variant);
+  --indicator: 3px solid var(--primary);
+
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --dur-micro: 120ms;
+  --dur-short: 220ms;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html, body {
+  overflow-x: clip;
+  margin: 0;
+  padding: 0;
+  font-family: var(--font-body);
+  font-size: var(--body-size);
+  line-height: 1.55;
+  color: var(--on-surface);
+  background: var(--surface-container-low);
+  -webkit-user-select: none;
+  -moz-user-select: none;
+  -ms-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+
+input, textarea, select {
+  -webkit-user-select: text;
+  user-select: text;
+  font-family: inherit;
+}
+
+button, input, select, textarea { font-family: inherit; }
+
+:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+/* Cover Lock Screen */
+.cover-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 900;
+  background: linear-gradient(145deg, var(--surface-navy-deep) 0%, var(--surface-navy) 55%, var(--surface-navy-mid) 100%);
+  color: var(--on-navy);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-lg);
+}
+.cover-overlay.is-hidden { display: none; }
+
+.cover-card {
+  width: 100%;
+  max-width: 820px;
+  background: var(--background);
+  color: var(--on-surface);
+  border-top: 6px solid var(--primary);
+  box-shadow: var(--shadow-2);
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+  overflow: hidden;
+}
+
+.cover-hero {
+  background: var(--surface-navy);
+  color: var(--on-navy);
+  padding: var(--space-xl);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: var(--space-lg);
+  position: relative;
+}
+
+.cover-kicker {
+  font-family: var(--font-label);
+  font-size: var(--label-size);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--accent-orange);
+  font-weight: 600;
+}
+
+.cover-title {
+  font-family: var(--font-headline);
+  font-size: clamp(1.6rem, 1.2rem + 1.4vw, 2.25rem);
+  font-weight: 300;
+  line-height: 1.18;
+  margin: var(--space-sm) 0 var(--space-md);
+}
+.cover-title strong { font-weight: 700; color: var(--on-navy); }
+
+.cover-sub {
+  color: var(--on-navy-muted);
+  font-size: 0.9375rem;
+  margin: 0;
+}
+
+.cover-pillars {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-sm);
+  border-top: 1px solid var(--surface-navy-mid);
+  padding-top: var(--space-md);
+}
+.cover-pillar {
+  background: var(--surface-navy-mid);
+  padding: var(--space-sm);
+  border-left: 2px solid var(--secondary);
+}
+.cover-pillar-num {
+  font-family: var(--font-label);
+  font-size: 0.7rem;
+  color: var(--secondary-container);
+}
+.cover-pillar-label {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--on-navy);
+}
+
+.cover-auth {
+  padding: var(--space-xl);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: var(--space-md);
+  background: var(--background);
+}
+
+.cover-auth h2 {
+  margin: 0;
+  font-size: var(--headline-size);
+  font-weight: 600;
+  color: var(--surface-navy);
+}
+
+.field-label {
+  display: block;
+  font-family: var(--font-label);
+  font-size: var(--label-size);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--on-surface-variant);
+  margin-bottom: var(--space-xs);
+  font-weight: 500;
+}
+
+.text-input {
+  width: 100%;
+  min-height: 44px;
+  padding: 0 var(--space-md);
+  background: var(--surface-container-low);
+  border: 1px solid var(--outline-variant);
+  border-bottom: 2px solid var(--outline);
+  font-size: 1rem;
+  color: var(--on-surface);
+  border-radius: 0;
+}
+.text-input:focus {
+  border-bottom-color: var(--primary);
+  background: var(--background);
+}
+
+.hint-box {
+  background: var(--primary-container);
+  color: var(--on-primary-container);
+  padding: var(--space-sm) var(--space-md);
+  border-left: 3px solid var(--primary);
+  font-size: 0.85rem;
+}
+.hint-box code {
+  font-family: var(--font-label);
+  font-weight: 600;
+  background: var(--background);
+  padding: 0.1rem 0.4rem;
+  color: var(--surface-navy);
+}
+
+.auth-error {
+  color: var(--error);
+  background: var(--error-container);
+  border-left: 3px solid var(--error);
+  padding: var(--space-sm) var(--space-md);
+  font-size: 0.85rem;
+  display: none;
+}
+.auth-error.is-visible { display: block; }
+
+/* App Shell */
+.app-shell {
+  display: grid;
+  grid-template-columns: 280px minmax(0, 1fr);
+  min-height: 100vh;
+}
+.app-shell.is-locked { display: none; }
+
+/* Left Navigation Sidebar */
+.sidebar {
+  background: var(--surface-navy);
+  color: var(--on-navy);
+  display: flex;
+  flex-direction: column;
+  border-right: 1px solid var(--surface-navy-deep);
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  overflow-y: auto;
+}
+
+.sidebar-brand {
+  padding: var(--space-lg) var(--space-md);
+  background: var(--surface-navy-deep);
+  border-bottom: 2px solid var(--primary);
+}
+.sidebar-brand-tag {
+  font-family: var(--font-label);
+  font-size: 0.7rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--accent-orange);
+}
+.sidebar-brand-title {
+  font-size: 1.05rem;
+  font-weight: 600;
+  margin: var(--space-xs) 0 0;
+  line-height: 1.3;
+}
+
+.sidebar-progress {
+  padding: var(--space-md);
+  border-bottom: 1px solid var(--surface-navy-mid);
+  background: var(--surface-navy);
+}
+.progress-meta {
+  display: flex;
+  justify-content: space-between;
+  font-family: var(--font-label);
+  font-size: var(--label-size);
+  color: var(--on-navy-muted);
+  margin-bottom: var(--space-xs);
+}
+.progress-track {
+  height: 8px;
+  background: var(--surface-navy-deep);
+  overflow: hidden;
+}
+.progress-fill {
+  height: 100%;
+  background: var(--secondary);
+  width: 0%;
+  transition: width var(--dur-short) var(--ease-out);
+}
+
+.nav-list {
+  list-style: none;
+  margin: 0;
+  padding: var(--space-sm) 0;
+  flex: 1;
+}
+
+.nav-group-label {
+  padding: var(--space-md) var(--space-md) var(--space-xs);
+  font-family: var(--font-label);
+  font-size: 0.7rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--on-navy-muted);
+}
+
+.nav-btn {
+  width: 100%;
+  text-align: left;
+  background: transparent;
+  color: var(--on-navy);
+  border: 0;
+  border-left: 3px solid transparent;
+  padding: 0.7rem var(--space-md);
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-sm);
+  cursor: pointer;
+  font-size: 0.875rem;
+  transition: background-color var(--dur-micro) var(--ease-out);
+}
+.nav-btn:hover:not(:disabled) {
+  background: var(--surface-navy-mid);
+}
+.nav-btn.is-active {
+  background: var(--surface-navy-mid);
+  border-left-color: var(--accent-orange);
+  font-weight: 600;
+}
+.nav-btn:disabled {
+  opacity: 0.48;
+  cursor: not-allowed;
+}
+.nav-btn-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.nav-btn-sub {
+  font-family: var(--font-label);
+  font-size: 0.68rem;
+  color: var(--on-navy-muted);
+}
+
+.status-pill {
+  font-family: var(--font-label);
+  font-size: 0.68rem;
+  padding: 0.15rem 0.45rem;
+  text-transform: uppercase;
+  flex-shrink: 0;
+}
+.status-done { background: var(--tertiary); color: var(--on-primary); }
+.status-open { background: var(--primary); color: var(--on-primary); }
+.status-lock { background: var(--surface-navy-deep); color: var(--on-navy-muted); border: 1px solid var(--outline); }
+
+.sidebar-footer {
+  padding: var(--space-md);
+  border-top: 1px solid var(--surface-navy-mid);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+}
+
+.sidebar-footer > [hidden] { display: none; }
+
+#admin-controls > * {
+  width: 100%;
+  margin-bottom: var(--space-xs);
+}
+
+#admin-controls > a { text-decoration: none; }
+
+/* Main Presentation Canvas */
+.main-wrap {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.topbar {
+  background: var(--background);
+  border-bottom: var(--rule);
+  padding: var(--space-sm) var(--space-lg);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-md);
+  flex-wrap: wrap;
+}
+.topbar-left {
+  display: flex;
+  align-items: center;
+  gap: var(--space-md);
+}
+.mobile-nav-toggle {
+  display: none;
+  min-height: 44px;
+  min-width: 44px;
+  background: var(--surface-navy);
+  color: var(--on-navy);
+  border: 0;
+  cursor: pointer;
+  padding: 0 var(--space-sm);
+  font-weight: 600;
+}
+.slide-breadcrumb {
+  font-family: var(--font-label);
+  font-size: var(--label-size);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--primary);
+  font-weight: 600;
+}
+.topbar-controls {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  flex-wrap: wrap;
+}
+
+.stage-canvas {
+  padding: var(--space-lg);
+  max-width: 1120px;
+  width: 100%;
+  margin: 0 auto;
+  flex: 1;
+}
+
+/* Slide Deck Frame */
+.slide-frame {
+  background: var(--background);
+  border: var(--rule);
+  border-top: 5px solid var(--surface-navy);
+  box-shadow: var(--shadow-1);
+  padding: var(--space-xl);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-lg);
+}
+
+.slide-header {
+  border-bottom: var(--rule);
+  padding-bottom: var(--space-md);
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: var(--space-md);
+  flex-wrap: wrap;
+}
+.slide-kicker {
+  font-family: var(--font-label);
+  font-size: var(--label-size);
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--primary);
+  font-weight: 600;
+}
+.slide-title {
+  font-family: var(--font-headline);
+  font-size: var(--display-size);
+  font-weight: 300;
+  line-height: 1.18;
+  margin: var(--space-xs) 0 0;
+  color: var(--surface-navy);
+}
+.slide-title strong { font-weight: 700; }
+.slide-lede {
+  margin: var(--space-sm) 0 0;
+  color: var(--on-surface-variant);
+  max-width: 72ch;
+}
+
+.slide-progress-chip {
+  background: var(--surface-container-low);
+  border: var(--rule);
+  padding: var(--space-sm) var(--space-md);
+  min-width: 190px;
+}
+.slide-progress-chip .label {
+  font-family: var(--font-label);
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  color: var(--on-surface-variant);
+}
+.slide-progress-chip .val {
+  font-family: var(--font-label);
+  font-size: 1.1rem;
+  font-weight: 600;
+  color: var(--surface-navy);
+}
+
+/* Buttons */
+.btn {
+  min-height: 44px;
+  padding: 0 var(--space-lg);
+  border: 0;
+  border-radius: 0;
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-sm);
+  transition: background-color var(--dur-micro) var(--ease-out);
+}
+.btn-primary { background: var(--primary); color: var(--on-primary); }
+.btn-primary:hover:not(:disabled) { background: var(--primary-hover); }
+.btn-navy { background: var(--surface-navy); color: var(--on-navy); }
+.btn-navy:hover:not(:disabled) { background: var(--surface-navy-mid); }
+.btn-secondary {
+  background: var(--surface-container);
+  color: var(--on-surface);
+  border: 1px solid var(--outline-variant);
+}
+.btn-secondary:hover:not(:disabled) { background: var(--surface-container-high); }
+.btn-success { background: var(--tertiary); color: var(--on-primary); }
+.btn-outline {
+  background: transparent;
+  color: var(--on-navy);
+  border: 1px solid var(--on-navy-muted);
+}
+.btn-outline:hover { background: var(--surface-navy-mid); }
+.btn:disabled { opacity: 0.45; cursor: not-allowed; }
+.btn-sm { min-height: 36px; padding: 0 var(--space-md); font-size: 0.82rem; }
+
+/* Horizontal Tabs */
+.h-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  border-bottom: 2px solid var(--outline-variant);
+  gap: var(--space-xs);
+}
+.h-tab {
+  background: var(--surface-container-low);
+  color: var(--on-surface-variant);
+  border: 0;
+  border-bottom: 3px solid transparent;
+  padding: 0.7rem var(--space-md);
+  min-height: 44px;
+  cursor: pointer;
+  font-weight: 500;
+  font-size: 0.9rem;
+  margin-bottom: -2px;
+}
+.h-tab:hover { background: var(--surface-container); color: var(--on-surface); }
+.h-tab.is-active {
+  background: var(--background);
+  color: var(--primary);
+  font-weight: 600;
+  border-bottom-color: var(--primary);
+}
+.h-tab-panel { display: none; padding-top: var(--space-md); }
+.h-tab-panel.is-active { display: block; }
+
+/* Vertical Tabs */
+.v-tabs-layout {
+  display: grid;
+  grid-template-columns: 240px minmax(0, 1fr);
+  border: var(--rule);
+  background: var(--background);
+}
+.v-tab-list {
+  background: var(--surface-container-low);
+  border-right: var(--rule);
+  display: flex;
+  flex-direction: column;
+}
+.v-tab {
+  text-align: left;
+  background: transparent;
+  border: 0;
+  border-left: 3px solid transparent;
+  border-bottom: var(--rule);
+  padding: 0.85rem var(--space-md);
+  min-height: 44px;
+  cursor: pointer;
+  font-size: 0.88rem;
+  color: var(--on-surface);
+  font-weight: 500;
+}
+.v-tab:hover { background: var(--surface-container); }
+.v-tab.is-active {
+  background: var(--background);
+  border-left-color: var(--primary);
+  color: var(--primary);
+  font-weight: 600;
+}
+.v-tab-content { padding: var(--space-lg); min-width: 0; }
+.v-panel { display: none; }
+.v-panel.is-active { display: block; }
+
+/* Structured Content Blocks (MCEDS & Carbon semantics) */
+.block-teal {
+  border-left: 4px solid var(--secondary);
+  background: var(--secondary-container);
+  margin: var(--space-md) 0;
+}
+.block-teal-head {
+  background: var(--secondary);
+  color: var(--on-primary);
+  font-family: var(--font-label);
+  font-size: var(--label-size);
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  padding: var(--space-xs) var(--space-md);
+}
+.block-orange {
+  border-left: 4px solid var(--accent-orange);
+  background: var(--warning-container);
+  margin: var(--space-md) 0;
+}
+.block-orange-head {
+  background: var(--accent-orange);
+  color: var(--on-surface);
+  font-family: var(--font-label);
+  font-size: var(--label-size);
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  padding: var(--space-xs) var(--space-md);
+}
+.block-navy {
+  border-left: 4px solid var(--surface-navy);
+  background: var(--surface-container-low);
+  margin: var(--space-md) 0;
+}
+.block-navy-head {
+  background: var(--surface-navy);
+  color: var(--on-navy);
+  font-family: var(--font-label);
+  font-size: var(--label-size);
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  padding: var(--space-xs) var(--space-md);
+}
+.block-body { padding: var(--space-md); }
+.block-body p:first-child { margin-top: 0; }
+.block-body p:last-child { margin-bottom: 0; }
+
+/* Spoilers / Accordions */
+.spoiler {
+  border: var(--rule);
+  background: var(--surface-container-low);
+  margin: var(--space-sm) 0;
+}
+.spoiler-trigger {
+  width: 100%;
+  text-align: left;
+  background: var(--surface-container);
+  color: var(--surface-navy);
+  border: 0;
+  padding: 0.75rem var(--space-md);
+  min-height: 44px;
+  cursor: pointer;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-md);
+}
+.spoiler-trigger:hover { background: var(--surface-container-high); }
+.spoiler-body {
+  display: none;
+  padding: var(--space-md);
+  background: var(--background);
+  border-top: var(--rule);
+}
+.spoiler.is-open .spoiler-body { display: block; }
+
+/* Tables */
+.table-wrap { overflow-x: auto; margin: var(--space-md) 0; border: var(--rule); }
+table.data-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+}
+table.data-table th {
+  background: var(--surface-navy-mid);
+  color: var(--on-navy);
+  text-align: left;
+  padding: 0.65rem var(--space-md);
+  font-family: var(--font-label);
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+table.data-table.teal-head th { background: var(--secondary); }
+table.data-table td {
+  padding: 0.65rem var(--space-md);
+  border-top: var(--rule);
+  vertical-align: top;
+}
+table.data-table tr:nth-child(even) td { background: var(--surface-container-low); }
+table.data-table td.label-col {
+  background: var(--secondary-container);
+  font-weight: 600;
+  color: var(--surface-navy);
+  width: 26%;
+}
+
+/* Cards & Dashboard Grid */
+.card-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr));
+  gap: var(--space-lg);
+}
+.kpi-strip {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(180px, 100%), 1fr));
+  gap: var(--space-md);
+}
+.kpi-tile {
+  background: var(--surface-container-low);
+  border-bottom: 2px solid var(--primary);
+  padding: var(--space-md);
+}
+.kpi-label {
+  font-family: var(--font-label);
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--on-surface-variant);
+}
+.kpi-val {
+  font-family: var(--font-label);
+  font-size: 1.8rem;
+  font-weight: 400;
+  color: var(--surface-navy);
+  margin: var(--space-xs) 0;
+}
+
+.module-card {
+  background: var(--background);
+  border: var(--rule);
+  border-top: 4px solid var(--primary);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  transition: box-shadow var(--dur-short) var(--ease-out);
+}
+.module-card.is-locked {
+  border-top-color: var(--outline);
+  background: var(--surface-container-low);
+  opacity: 0.85;
+}
+.module-card.is-completed { border-top-color: var(--tertiary); }
+.module-thumb {
+  background: var(--surface-container-low);
+  border-bottom: var(--rule);
+  padding: var(--space-md);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 148px;
+}
+.module-card-body { padding: var(--space-md); flex: 1; }
+.module-card-meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: var(--space-xs);
+}
+.module-card-num {
+  font-family: var(--font-label);
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  color: var(--primary);
+  font-weight: 600;
+}
+.module-card-title { margin: 0 0 var(--space-xs); font-size: 1.05rem; font-weight: 600; color: var(--surface-navy); }
+.module-card-desc { margin: 0; font-size: 0.875rem; color: var(--on-surface-variant); }
+.module-card-foot {
+  padding: var(--space-md);
+  border-top: var(--rule);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--space-sm);
+}
+
+/* Prompt Box */
+.prompt-card {
+  border: 1px solid var(--primary);
+  background: var(--surface-container-low);
+  margin: var(--space-md) 0;
+}
+.prompt-card-head {
+  background: var(--surface-navy);
+  color: var(--on-navy);
+  padding: var(--space-sm) var(--space-md);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-md);
+  flex-wrap: wrap;
+}
+.prompt-card-title { font-weight: 600; font-size: 0.95rem; }
+.prompt-explain {
+  background: var(--primary-container);
+  color: var(--on-primary-container);
+  padding: var(--space-sm) var(--space-md);
+  border-bottom: var(--rule);
+  font-size: 0.88rem;
+}
+.prompt-body {
+  padding: var(--space-md);
+  font-family: var(--font-label);
+  font-size: 0.8rem;
+  line-height: 1.5;
+  white-space: pre-wrap;
+  background: var(--background);
+  max-height: 310px;
+  overflow-y: auto;
+  color: var(--on-surface);
+}
+.copy-btn {
+  background: var(--primary);
+  color: var(--on-primary);
+  border: 0;
+  min-height: 36px;
+  padding: 0 var(--space-md);
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.copy-btn:hover { background: var(--primary-hover); }
+.copy-btn.is-copied { background: var(--tertiary); }
+
+/* Interactive Simulation Box */
+.sim-box {
+  border: 2px solid var(--surface-navy-mid);
+  background: var(--surface-container-low);
+  padding: var(--space-lg);
+  margin: var(--space-md) 0;
+}
+.sim-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--space-md);
+  border-bottom: var(--rule);
+  padding-bottom: var(--space-sm);
+  margin-bottom: var(--space-md);
+  flex-wrap: wrap;
+}
+.sim-tag {
+  font-family: var(--font-label);
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  background: var(--primary);
+  color: var(--on-primary);
+  padding: 0.2rem 0.5rem;
+}
+
+.choice-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(210px, 100%), 1fr));
+  gap: var(--space-sm);
+  margin: var(--space-sm) 0;
+}
+.choice-btn {
+  text-align: left;
+  background: var(--background);
+  border: 1px solid var(--outline-variant);
+  padding: 0.65rem var(--space-md);
+  min-height: 44px;
+  cursor: pointer;
+  font-size: 0.86rem;
+  font-weight: 500;
+}
+.choice-btn:hover { border-color: var(--primary); background: var(--surface-container); }
+.choice-btn.is-selected { border: 2px solid var(--primary); background: var(--primary-container); color: var(--on-primary-container); }
+
+.sim-feedback {
+  margin-top: var(--space-md);
+  padding: var(--space-md);
+  background: var(--background);
+  border-left: 4px solid var(--primary);
+  display: none;
+}
+.sim-feedback.is-visible { display: block; }
+.sim-feedback.is-pass { border-left-color: var(--tertiary); background: var(--tertiary-container); }
+.sim-feedback.is-warn { border-left-color: var(--error); background: var(--error-container); }
+
+/* MCEDS Live Previewer inside Module 4 */
+.a5-preview {
+  max-width: 420px;
+  margin: var(--space-md) auto;
+  background: var(--background);
+  border: 1px solid var(--outline);
+  padding: var(--space-lg);
+  box-shadow: var(--shadow-1);
+  position: relative;
+}
+.a5-page-num {
+  position: absolute;
+  top: 10px;
+  right: 12px;
+  width: 34px;
+  height: 22px;
+  background: var(--accent-orange);
+  color: var(--on-surface);
+  font-weight: 700;
+  font-size: 0.78rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.a5-footer {
+  margin-top: var(--space-lg);
+  padding-top: var(--space-xs);
+  border-top: 2px solid var(--accent-orange);
+  text-align: center;
+  font-style: italic;
+  font-size: 0.75rem;
+  color: var(--on-surface-variant);
+}
+
+/* Slide Footer Controls */
+.slide-footer {
+  border-top: var(--rule);
+  padding-top: var(--space-md);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--space-md);
+  flex-wrap: wrap;
+}
+
+/* Toast notice for copy / lock alerts */
+.toast {
+  position: fixed;
+  bottom: 20px;
+  right: 20px;
+  z-index: 950;
+  background: var(--surface-navy-deep);
+  color: var(--on-navy);
+  border-left: 4px solid var(--accent-orange);
+  padding: var(--space-sm) var(--space-md);
+  box-shadow: var(--shadow-2);
+  font-size: 0.875rem;
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(8px);
+  transition: opacity var(--dur-short) var(--ease-out), transform var(--dur-short) var(--ease-out);
+}
+.toast.is-visible { opacity: 1; transform: translateY(0); }
+
+.check-list { list-style: none; padding: 0; margin: var(--space-sm) 0; }
+.check-list li {
+  padding: var(--space-xs) 0;
+  border-bottom: var(--rule);
+}
+.check-list label {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-sm);
+  cursor: pointer;
+}
+.check-list input[type="checkbox"] { width: 18px; height: 18px; margin-top: 3px; accent-color: var(--primary); flex-shrink: 0; }
+
+.view-section { display: none; }
+.view-section.is-active { display: flex; }
+
+@media (max-width: 900px) {
+  .app-shell { grid-template-columns: 1fr; }
+  .sidebar {
+    position: fixed;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 280px;
+    z-index: 800;
+    transform: translateX(-100%);
+    transition: transform var(--dur-short) var(--ease-out);
+  }
+  .sidebar.is-open { transform: translateX(0); }
+  .mobile-nav-toggle { display: inline-flex; align-items: center; justify-content: center; }
+  .cover-card { grid-template-columns: 1fr; }
+  .v-tabs-layout { grid-template-columns: 1fr; }
+  .v-tab-list { flex-direction: row; overflow-x: auto; border-right: 0; border-bottom: var(--rule); }
+  .v-tab { border-left: 0; border-bottom: 3px solid transparent; white-space: nowrap; }
+  .v-tab.is-active { border-left-color: transparent; border-bottom-color: var(--primary); }
+}
+
+@media (max-width: 640px) {
+  .stage-canvas { padding: var(--space-sm); }
+  .slide-frame { padding: var(--space-md); }
+  .cover-pillars { grid-template-columns: 1fr; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+</style>
+</head>
+<body>
+
+<!-- 1. PARTICIPANT SIGN-IN -->
+<div id="cover-overlay" class="cover-overlay" role="dialog" aria-modal="true" aria-labelledby="cover-heading">
+  <div class="cover-card">
+    <div class="cover-hero">
+      <div>
+        <div class="cover-kicker">Interactive Workshop Presentation</div>
+        <h1 id="cover-heading" class="cover-title">Educational <strong>eBook Development System</strong></h1>
+        <p class="cover-sub">A guided presentation combining Self-Instructional Materials (SIM) pedagogy, the Three-Stage Express Workflow, and the frozen MCEDS v1 design specification.</p>
+      </div>
+      <div class="cover-pillars">
+        <div class="cover-pillar">
+          <div class="cover-pillar-num">FOUNDATION</div>
+          <div class="cover-pillar-label">5S SIM Authoring</div>
+        </div>
+        <div class="cover-pillar">
+          <div class="cover-pillar-num">WORKFLOW</div>
+          <div class="cover-pillar-label">3-Stage Gates</div>
+        </div>
+        <div class="cover-pillar">
+          <div class="cover-pillar-num">SYSTEM</div>
+          <div class="cover-pillar-label">MCEDS v1 Lock</div>
+        </div>
+      </div>
+    </div>
+    <div class="cover-auth">
+      <h2>Workshop sign-in</h2>
+      <p>Use your assigned ID (P1–P25) and passcode. Administrators sign in with ADMIN.</p>
+      <form id="participant-login">
+        <label class="field-label" for="participant-id">Sign-in ID</label>
+        <input id="participant-id" class="text-input" autocomplete="username" placeholder="P1" maxlength="5" required>
+        <label class="field-label" for="pass-input">Passcode</label>
+        <input id="pass-input" class="text-input" type="password" autocomplete="current-password" required>
+        <button type="submit" class="btn btn-primary" style="margin-top:1rem;">Sign in</button>
+      </form>
+      <div id="auth-error" class="auth-error" role="alert"></div>
+    </div>
+  </div>
+</div>
+
+<!-- 2. MAIN APPLICATION SHELL -->
+<div id="app-shell" class="app-shell is-locked">
+  <!-- LEFT-SIDE NAVIGATION MENU -->
+  <aside id="sidebar" class="sidebar" aria-label="Presentation navigation">
+    <div class="sidebar-brand">
+      <div class="sidebar-brand-tag">Three-Stage Express</div>
+      <div class="sidebar-brand-title">eBook Development System</div>
+    </div>
+
+    <div class="sidebar-progress">
+      <div class="progress-meta">
+        <span>OVERALL PROGRESS</span>
+        <span id="sidebar-pct">0%</span>
+      </div>
+      <div class="progress-track"><div id="sidebar-progress-fill" class="progress-fill"></div></div>
+      <div id="sidebar-count" style="font-size:0.76rem;color:var(--on-navy-muted);margin-top:0.35rem;">0 of 6 modules completed</div>
+    </div>
+
+    <ul id="nav-list" class="nav-list"></ul>
+
+    <div class="sidebar-footer">
+      <span id="participant-label" style="color:var(--on-navy-muted);"></span>
+      <div id="admin-controls" hidden>
+        <button id="admin-preview" type="button" class="btn btn-outline btn-sm">Unlock All (Preview Mode)</button>
+        <button id="admin-reset" type="button" class="btn btn-outline btn-sm">Reset Progress</button>
+        <button id="admin-lock" type="button" class="btn btn-outline btn-sm">Lock Cover Screen</button>
+        <a href="./facilitator.html" class="btn btn-outline btn-sm">Live Completion Dashboard</a>
+      </div>
+      <button id="participant-signout" type="button" class="btn btn-outline btn-sm">Sign out</button>
+    </div>
+  </aside>
+
+  <!-- RIGHT MAIN PRESENTATION AREA -->
+  <div class="main-wrap">
+    <header class="topbar">
+      <div class="topbar-left">
+        <button type="button" class="mobile-nav-toggle" onclick="toggleMobileSidebar()" aria-label="Toggle navigation menu">Menu</button>
+        <div id="slide-breadcrumb" class="slide-breadcrumb">INTRODUCTION · SIM FOUNDATIONS</div>
+      </div>
+      <div class="topbar-controls">
+        <button type="button" class="btn btn-secondary btn-sm" onclick="navigateTo('dashboard')">Module Dashboard</button>
+        <button type="button" id="btn-prev-slide" class="btn btn-secondary btn-sm" onclick="stepSlide(-1)">Previous</button>
+        <button type="button" id="btn-next-slide" class="btn btn-primary btn-sm" onclick="stepSlide(1)">Next</button>
+      </div>
+    </header>
+
+    <main id="stage-canvas" class="stage-canvas">
+      <!-- VIEW: INTRODUCTION (SIM WITHOUT ODL FRAMING) -->
+      <section id="view-intro" class="slide-frame view-section is-active">
+        <div class="slide-header">
+          <div>
+            <div class="slide-kicker">Presentation Opening · Pedagogical Foundation</div>
+            <h1 class="slide-title"><strong>Self-Instructional Materials (SIM)</strong> &amp; Modern eBook Authoring</h1>
+            <p class="slide-lede">Why a great educational eBook is not a static textbook or slide deck—and how building the teacher directly into the text transforms independent reading into active learning.</p>
+          </div>
+          <div class="slide-progress-chip">
+            <div class="label">CORE PRINCIPLE</div>
+            <div class="val" style="font-size:0.95rem;">Educator Authorises · AI Drafts</div>
+          </div>
+        </div>
+
+        <div class="block-teal">
+          <div class="block-teal-head">CORE IDEA — WHAT IS A SELF-INSTRUCTIONAL MATERIAL (SIM)?</div>
+          <div class="block-body">
+            <p>When learners read an educational eBook on their own without a live instructor beside them, a conventional textbook leaves them stranded with dense prose and unanswered questions. <strong>Self-Instructional Materials (SIM)</strong> solve this by embedding the teacher directly into the eBook's structure, conversational voice, visual explanations, guided activities, and immediate diagnostic feedback.</p>
+          </div>
+        </div>
+
+        <div id="intro-tabs">
+          <div class="h-tabs" role="tablist">
+            <button type="button" class="h-tab is-active" onclick="switchHTab(this, 'intro-tabs', 'intro-5s')">The 5S Characteristics</button>
+            <button type="button" class="h-tab" onclick="switchHTab(this, 'intro-tabs', 'intro-shift')">Textbook vs. SIM eBook</button>
+            <button type="button" class="h-tab" onclick="switchHTab(this, 'intro-tabs', 'intro-arch')">Architecture &amp; Voices</button>
+            <button type="button" class="h-tab" onclick="switchHTab(this, 'intro-tabs', 'intro-bridge')">How SIM Powers This System</button>
+          </div>
+
+          <div id="intro-5s" class="h-tab-panel is-active">
+            <p>Every eBook written with the SIM concept is engineered around five non-negotiable qualities—the <strong>5S Characteristics</strong>:</p>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead><tr><th>5S Characteristic</th><th>What It Means for eBook Readers</th><th>Concrete Authoring Practice</th></tr></thead>
+                <tbody>
+                  <tr><td class="label-col">1. Self-Explanatory</td><td>Builds the teacher into the text so concepts are crystal clear without a live lecture.</td><td>Write in plain language using 300–500 word micro-chunks (10–15 min reads) explaining <em>why</em>, not just <em>how</em>.</td></tr>
+                  <tr><td class="label-col">2. Self-Contained</td><td>Eliminates dependency on external libraries or scattered handouts.</td><td>Bundle core explanations, worked examples, reference tables, visuals, and local glossaries directly inside each topic.</td></tr>
+                  <tr><td class="label-col">3. Self-Directed</td><td>Guides the learner step-by-step through independent study.</td><td>Provide explicit topic roadmaps, measurable learning outcomes, study time cues, margin hints, and clear activity instructions.</td></tr>
+                  <tr><td class="label-col">4. Self-Motivating</td><td>Sustains curiosity and emotional engagement throughout the book.</td><td>Use warm second-person (“you”) prose, authentic workplace or real-world hooks, visual analogies, and encouraging prompts.</td></tr>
+                  <tr><td class="label-col">5. Self-Evaluating</td><td>Lets learners verify mastery immediately and recover from misconceptions.</td><td>Follow sections with Self-Checks containing model answers and diagnostic feed-forward explaining <em>why</em> distractors fail.</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div id="intro-shift" class="h-tab-panel">
+            <p>Shifting from conventional academic writing to a SIM-structured eBook requires a deliberate <strong>6-Point Authoring Shift</strong>:</p>
+            <div class="table-wrap">
+              <table class="data-table teal-head">
+                <thead><tr><th>Dimension</th><th>Conventional Textbook / Slides (Avoid)</th><th>SIM-Grounded eBook (Target)</th></tr></thead>
+                <tbody>
+                  <tr><td class="label-col">Page Layout</td><td>Dense walls of prose or fragmented bullet slides.</td><td>Open white space, structured learning blocks, visual tables, and clear signposting.</td></tr>
+                  <tr><td class="label-col">Objectives</td><td>Teacher-centred (“To introduce concepts…”).</td><td>Learner-centred behavioural outcomes stating what readers will actually do.</td></tr>
+                  <tr><td class="label-col">Writing Voice</td><td>Impersonal third-person (“Students should note…”).</td><td>Conversational tutor voice using “we” and “you” to simulate a one-on-one dialogue.</td></tr>
+                  <tr><td class="label-col">Sufficiency</td><td>Assumes external readings and live explanation.</td><td>Self-contained: embeds definitions, worked examples, and tables at the point of need.</td></tr>
+                  <tr><td class="label-col">Motivation</td><td>Assumes prior interest; offers no scaffolding.</td><td>Opens with compelling hooks (“Why This Topic Matters”) and practical scenarios.</td></tr>
+                  <tr><td class="label-col">Feedback</td><td>Questions omitted or answers withheld.</td><td>Embedded Self-Checks, Mini Activities, and immediate explanatory feedback.</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div id="intro-arch" class="h-tab-panel">
+            <div id="intro-vtabs" class="v-tabs-layout">
+              <div class="v-tab-list">
+                <button type="button" class="v-tab is-active" onclick="switchVTab(this, 'intro-vtabs', 'iv-skel')">3-Part Topic Skeleton</button>
+                <button type="button" class="v-tab" onclick="switchVTab(this, 'intro-vtabs', 'iv-voices')">3 Pedagogical Voices</button>
+                <button type="button" class="v-tab" onclick="switchVTab(this, 'intro-vtabs', 'iv-tasks')">Self-Active Tasks</button>
+              </div>
+              <div class="v-tab-content">
+                <div id="iv-skel" class="v-panel is-active">
+                  <h3 style="margin-top:0;color:var(--surface-navy);">Block → Unit/Topic → Section Architecture</h3>
+                  <p>Rather than continuous unbroken chapters, SIM eBooks organise knowledge into predictable modules with three zones:</p>
+                  <ul>
+                    <li><strong>1. Beginning (Advance Organiser):</strong> Topic opener, overview, motivational hook, bridge from prior learning, and measurable outcomes.</li>
+                    <li><strong>2. Main Body (Chunked Learning):</strong> Short sections pairing plain explanations with diagrams, reference tables, and immediate Self-Checks.</li>
+                    <li><strong>3. End Matters (Consolidation):</strong> Summary, local Glossary, Quiz, Reflection prompts, References, and Answers with diagnostic feedback.</li>
+                  </ul>
+                </div>
+                <div id="iv-voices" class="v-panel">
+                  <h3 style="margin-top:0;color:var(--surface-navy);">Blending Lockwood’s Three Pedagogical Formats</h3>
+                  <ul>
+                    <li><strong>Tutorial-in-Print (“Tell and Test”):</strong> Guided didactic conversation anticipating common errors and addressing them inline—ideal for foundational principles and worked calculations.</li>
+                    <li><strong>Reflective Action Guide:</strong> Practice-centred tasks asking learners to apply concepts to real professional scenarios and construct personal judgement.</li>
+                    <li><strong>Dialogic Format:</strong> Iterative “why” and “how” pauses inviting the reader to question assumptions and choose how they learn best.</li>
+                  </ul>
+                </div>
+                <div id="iv-tasks" class="v-panel">
+                  <h3 style="margin-top:0;color:var(--surface-navy);">Embedding Self-Active Tasks</h3>
+                  <p>Keep readers actively constructing understanding through three task modes:</p>
+                  <ul>
+                    <li><strong>Thinking Activities:</strong> Higher-order Self-Checks evaluating competing choices and justifying decisions.</li>
+                    <li><strong>Writing Activities:</strong> Prompts asking readers to rephrase rules in their own words or draft brief justifications.</li>
+                    <li><strong>Doing Activities:</strong> Hands-on worksheets, process mappings, or mini-analyses applying theory directly.</li>
+                  </ul>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div id="intro-bridge" class="h-tab-panel">
+            <div class="block-orange">
+              <div class="block-orange-head">CONNECTING SIM TO THE EDUCATIONAL eBOOK DEVELOPMENT SYSTEM</div>
+              <div class="block-body">
+                <p>The <strong>Three-Stage Express Workflow</strong> and <strong>MCEDS v1 Design System</strong> operationalise every SIM principle into a repeatable AI-assisted authoring pipeline:</p>
+                <ul>
+                  <li><strong>Stage 1 (Blueprint)</strong> locks your exact learning outcomes, product type (Teaching Module, Activity Workbook, or Hybrid), and self-contained source pack.</li>
+                  <li><strong>Stage 2 (Topic-by-Topic)</strong> builds each topic using the 6 Learning Moves (<em>Orient → Explain → Show → Practise → Check → Apply</em>) and enforces MCEDS v1 visual semantics so every page feels calm, readable, and self-explanatory.</li>
+                  <li><strong>Stage 3 (Assemble &amp; Release)</strong> verifies zero unapproved omissions and requires real human review before release.</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="slide-footer">
+          <span style="color:var(--on-surface-variant);font-size:0.88rem;">Ready to begin? Explore the visual Module Dashboard or jump directly into Module 1.</span>
+          <div style="display:flex;gap:var(--space-sm);flex-wrap:wrap;">
+            <button type="button" class="btn btn-secondary" onclick="navigateTo('dashboard')">Open Module Dashboard</button>
+            <button type="button" class="btn btn-primary" onclick="navigateTo('m1')">Start Module 1 →</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW: MODULE DASHBOARD -->
+      <section id="view-dashboard" class="slide-frame view-section">
+        <div class="slide-header">
+          <div>
+            <div class="slide-kicker">Workshop Command Centre</div>
+            <h1 class="slide-title"><strong>Module Dashboard</strong> &amp; Sequential Progress</h1>
+            <p class="slide-lede">Modules unlock sequentially as you complete each stage of the Three-Stage Express Workflow. Track your overall progress and inspect every module below.</p>
+          </div>
+          <button type="button" class="btn btn-secondary btn-sm" onclick="navigateTo('intro')">← Revisit SIM Intro</button>
+        </div>
+        <div id="dash-kpis" class="kpi-strip"></div>
+        <div id="dash-cards" class="card-grid"></div>
+      </section>
+
+      <!-- VIEW: MODULE 1 -->
+      <section id="view-m1" class="slide-frame view-section">
+        <div class="slide-header">
+          <div>
+            <div class="slide-kicker">Module 01 · Pre-Flight Preparation</div>
+            <h1 class="slide-title"><strong>Source Pack, Product Choice</strong> &amp; Question Control</h1>
+            <p class="slide-lede">Before pasting Prompt 1, sort your documents by authority, select the right product structure, and lock the No-Long-Interview Rule.</p>
+          </div>
+          <div class="slide-progress-chip">
+            <div class="label">MODULE 1 PROGRESS</div>
+            <div id="pct-m1" class="val">0%</div>
+          </div>
+        </div>
+
+        <div id="m1-tabs">
+          <div class="h-tabs">
+            <button type="button" class="h-tab is-active" onclick="switchHTab(this, 'm1-tabs', 'm1-sources', 'm1')">1. 5-Role Source Pack</button>
+            <button type="button" class="h-tab" onclick="switchHTab(this, 'm1-tabs', 'm1-product', 'm1')">2. Product &amp; Style Choice</button>
+            <button type="button" class="h-tab" onclick="switchHTab(this, 'm1-tabs', 'm1-qcontrol', 'm1')">3. Question-Control Rule</button>
+            <button type="button" class="h-tab" onclick="switchHTab(this, 'm1-tabs', 'm1-sim', 'm1')">4. Interactive Classifier</button>
+          </div>
+
+          <div id="m1-sources" class="h-tab-panel is-active">
+            <p>Even a beautifully designed eBook is unreliable if you cannot trust its sources. Sort every document into one of five roles before starting:</p>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead><tr><th>Category</th><th>Examples</th><th>How AI May Use It</th></tr></thead>
+                <tbody>
+                  <tr><td class="label-col">Authoritative Academic Source</td><td>Approved syllabus, learning outcomes, module specification</td><td>Controls academic scope, accuracy, and constructive alignment.</td></tr>
+                  <tr><td class="label-col">Supporting Content</td><td>Lecture notes, slides, readings, worked examples</td><td>Supports plain-language explanation and topic drafting.</td></tr>
+                  <tr><td class="label-col">Learner / Context Evidence</td><td>Programme level, prior knowledge, learner profile</td><td>Calibrates tone, difficulty, scaffolding, and examples.</td></tr>
+                  <tr><td class="label-col">Delivery Requirement</td><td>Word (.docx), PDF, HTML, print, mobile, or portal constraints</td><td>Controls format, layout constraints, and editability rules.</td></tr>
+                  <tr><td class="label-col">Visual / Design Reference</td><td><em>The Illustrated Transformer</em> (Jay Alammar) or layout sample</td><td>Inspires visual-first presentation only—never an academic source.</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div id="m1-product" class="h-tab-panel">
+            <div id="m1-vtabs" class="v-tabs-layout">
+              <div class="v-tab-list">
+                <button type="button" class="v-tab is-active" onclick="switchVTab(this, 'm1-vtabs', 'm1v-prod', 'm1')">3 Product Types</button>
+                <button type="button" class="v-tab" onclick="switchVTab(this, 'm1-vtabs', 'm1v-emph', 'm1')">5 Learning Emphases</button>
+                <button type="button" class="v-tab" onclick="switchVTab(this, 'm1-vtabs', 'm1v-lock', 'm1')">MCEDS v1 Production Lock</button>
+              </div>
+              <div class="v-tab-content">
+                <div id="m1v-prod" class="v-panel is-active">
+                  <h3 style="margin-top:0;">Choose What Your Learners Need</h3>
+                  <ul>
+                    <li><strong>Teaching Module:</strong> Best when learners mainly need clear explanation, demonstration, and supported conceptual understanding.</li>
+                    <li><strong>Activity-Centred Workbook:</strong> Best when learners mainly need guided practice, worksheets, response spaces, and evidence of work.</li>
+                    <li><strong>Hybrid Module-Workbook (Recommended Default):</strong> Best when learners need concise, self-explanatory teaching followed immediately by structured practice and diagnostic feedback.</li>
+                  </ul>
+                </div>
+                <div id="m1v-emph" class="v-panel">
+                  <h3 style="margin-top:0;">Learning-Design Emphasis Options</h3>
+                  <ul>
+                    <li><strong>Clean Academic:</strong> Formal university reading and print clarity with generous white space.</li>
+                    <li><strong>Colourful Learning Guide:</strong> Introductory learners using colour-coded blocks and engaging cues.</li>
+                    <li><strong>Visual-First Technical:</strong> AI, programming, or engineering processes using whole-to-part diagrams.</li>
+                    <li><strong>Activity-Centred Workbook:</strong> Task cards, checklists, hints, and structured response spaces.</li>
+                    <li><strong>Hybrid:</strong> Balanced explanation, demonstration, practice, and feedback for most educator eBooks.</li>
+                  </ul>
+                </div>
+                <div id="m1v-lock" class="v-panel">
+                  <div class="block-navy">
+                    <div class="block-navy-head">MCEDS v1 PRODUCTION DESIGN LOCK</div>
+                    <div class="block-body">Your selected emphasis influences pedagogy (more diagrams, more exercises, or deeper explanation), but it <strong>must not override</strong> MCEDS v1’s fixed A5 page format, palette, typography, topic opener, section motif, block semantics, table system, page box, or footer unless you explicitly authorise another system.</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div id="m1-qcontrol" class="h-tab-panel">
+            <p>The <strong>No-Long-Interview Rule</strong> stops AI from stalling with 15 setup questions or silently guessing critical academic facts.</p>
+            <div class="prompt-slot" data-prompt-key="qcontrol" data-prompt-title="Question-Control Rule (Standalone Prompt)" data-prompt-explain="Include this rule inside Stage 1 and Stage 2 prompts, or paste it whenever AI begins interrogating you instead of reading your attached files."></div>
+            <div class="spoiler">
+              <button type="button" class="spoiler-trigger" onclick="toggleSpoiler(this)"><span>Spoiler: How AI Must Handle Missing Information</span><span class="spoiler-state">Reveal ▼</span></button>
+              <div class="spoiler-body">
+                <ul>
+                  <li><strong>Critical academic gap:</strong> Ask 1 consolidated question (max 3 total) or issue <code>HOLD</code>.</li>
+                  <li><strong>Source authority unclear:</strong> Insert visible marker <code>[CONFIRM SOURCE AUTHORITY]</code>.</li>
+                  <li><strong>Non-critical preference:</strong> Provide a clearly labelled recommendation and continue.</li>
+                  <li><strong>Delivery feature uncertain:</strong> Insert <code>[CONFIRM DELIVERY FEATURE]</code>.</li>
+                  <li><strong>Visual/asset unavailable:</strong> Insert <code>[ASSET TO BE CREATED]</code>.</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+
+          <div id="m1-sim" class="h-tab-panel">
+            <div id="sim-m1" class="sim-box">
+              <div class="sim-head">
+                <div><span class="sim-tag">Interactive Simulation</span> <strong style="margin-left:8px;">Source Authority Triage</strong></div>
+                <span style="font-family:var(--font-label);font-size:0.75rem;color:var(--on-surface-variant);">SCENARIO 1 OF 1</span>
+              </div>
+              <p><strong>Scenario:</strong> You attach an external blog article (<em>“The Illustrated Transformer”</em>) because you love its step-by-step visual diagrams, alongside your official university syllabus. How must AI classify the blog article?</p>
+              <div class="choice-grid">
+                <button type="button" class="choice-btn" onclick="runSourceSim('auth', this)">A. Authoritative Academic Source</button>
+                <button type="button" class="choice-btn" onclick="runSourceSim('visual', this)">B. Visual / Design Reference Only</button>
+                <button type="button" class="choice-btn" onclick="runSourceSim('delivery', this)">C. Delivery Requirement</button>
+              </div>
+              <div id="sim-m1-fb" class="sim-feedback"></div>
+            </div>
+          </div>
+        </div>
+
+        <div id="foot-m1" class="slide-footer"></div>
+      </section>
+
+      <!-- VIEW: MODULE 2 -->
+      <section id="view-m2" class="slide-frame view-section">
+        <div class="slide-header">
+          <div>
+            <div class="slide-kicker">Module 02 · Stage 1: Set Up &amp; Blueprint</div>
+            <h1 class="slide-title"><strong>Prompt 1</strong> &amp; Whole-Book Architecture</h1>
+            <p class="slide-lede">Run Prompt 1 once for the complete eBook to lock your educational direction, exact learning outcome, Blueprint, and course Visual Style Guide before drafting any topic.</p>
+          </div>
+          <div class="slide-progress-chip">
+            <div class="label">MODULE 2 PROGRESS</div>
+            <div id="pct-m2" class="val">0%</div>
+          </div>
+        </div>
+
+        <div id="m2-tabs">
+          <div class="h-tabs">
+            <button type="button" class="h-tab is-active" onclick="switchHTab(this, 'm2-tabs', 'm2-prompt', 'm2')">1. Prompt 1 &amp; Copy</button>
+            <button type="button" class="h-tab" onclick="switchHTab(this, 'm2-tabs', 'm2-deliverables', 'm2')">2. Four Deliverables</button>
+            <button type="button" class="h-tab" onclick="switchHTab(this, 'm2-tabs', 'm2-checks', 'm2')">3. Five Readiness Checks</button>
+            <button type="button" class="h-tab" onclick="switchHTab(this, 'm2-tabs', 'm2-sim', 'm2')">4. Gate Decision Sim</button>
+          </div>
+
+          <div id="m2-prompt" class="h-tab-panel is-active">
+            <div class="block-orange">
+              <div class="block-orange-head">USE ONCE RULE</div>
+              <div class="block-body">Paste Prompt 1 once with your Quick-Start Information and attached source pack. It explicitly instructs AI: <strong>“Do not draft the learner-facing topics yet.”</strong></div>
+            </div>
+            <div class="prompt-slot" data-prompt-key="p1" data-prompt-title="Prompt 1 — Set Up &amp; Blueprint" data-prompt-explain="Establishes source classification, preserves the exact approved learning outcome, selects product &amp; emphasis, locks MCEDS v1, and outputs the 4 Stage-1 planning documents for your KEEP/REVISE/HOLD gate."></div>
+          </div>
+
+          <div id="m2-deliverables" class="h-tab-panel">
+            <p>Before moving to Stage 2, approve and save these four controlling files:</p>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead><tr><th>Deliverable</th><th>Purpose &amp; Contents</th><th>Recommended Filename</th></tr></thead>
+                <tbody>
+                  <tr><td class="label-col">A. eBook Direction Brief</td><td>Defines product type, learning emphasis, exact outcome, learner profile, scope, exclusions, explanation–activity balance, and constraints.</td><td><code>Course_eBook_Direction_Brief_KEEP.docx</code></td></tr>
+                  <tr><td class="label-col">B. Whole-Book Blueprint</td><td>Maps topic sequence, purpose, source basis, required explanation, examples, visuals with learning purposes, activities, self-checks, and gaps.</td><td><code>Course_Whole_Book_Blueprint_KEEP.docx</code></td></tr>
+                  <tr><td class="label-col">C. Visual Style Guide</td><td>Records MCEDS v1 as controlling plus local cover/identity, special tables/worksheets, printing, and asset needs without redefining MCEDS v1.</td><td><code>Course_Visual_Style_Guide_KEEP.docx</code></td></tr>
+                  <tr><td class="label-col">D. Source &amp; Assumption Register</td><td>Separates verified academic facts from labelled assumptions and unresolved gaps requiring lecturer input.</td><td><code>Course_Source_and_Assumption_Register.docx</code></td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div id="m2-checks" class="h-tab-panel">
+            <h3>Five Checks Before Replying KEEP</h3>
+            <ul class="check-list">
+              <li><label><input type="checkbox"><span><strong>1. Exact Outcome:</strong> Does the learning outcome match your approved wording verbatim without AI paraphrasing?</span></label></li>
+              <li><label><input type="checkbox"><span><strong>2. Product &amp; Lock:</strong> Do the product type and emphasis fit your learners, with MCEDS v1 locked as the controlling production system?</span></label></li>
+              <li><label><input type="checkbox"><span><strong>3. Authorised Scope:</strong> Does the topic sequence cover the authorised syllabus without inventing extra chapters?</span></label></li>
+              <li><label><input type="checkbox"><span><strong>4. Source Traceability:</strong> Can every topic be traced to an attached source or a visibly marked gap?</span></label></li>
+              <li><label><input type="checkbox"><span><strong>5. Pedagogical Plan:</strong> Does the Blueprint specify <em>how</em> each topic teaches (examples, visuals, activities, feedback)—not just a bullet list of subtopics?</span></label></li>
+            </ul>
+            <div class="spoiler">
+              <button type="button" class="spoiler-trigger" onclick="toggleSpoiler(this)"><span>Spoiler: Stage 1 Decision Meanings (KEEP / REVISE / HOLD)</span><span class="spoiler-state">Reveal ▼</span></button>
+              <div class="spoiler-body">
+                <p><strong>KEEP:</strong> Setup is accurate and locked; proceed to Topic 1.<br>
+                <strong>REVISE:</strong> Modify named Blueprint or Style Guide elements without restarting from scratch.<br>
+                <strong>HOLD:</strong> An essential outcome, source, or authority blocker prevents safe development.</p>
+              </div>
+            </div>
+          </div>
+
+          <div id="m2-sim" class="h-tab-panel">
+            <div id="sim-m2" class="sim-box">
+              <div class="sim-head">
+                <div><span class="sim-tag">Interactive Simulation</span> <strong style="margin-left:8px;">Stage 1 Gate Judgement</strong></div>
+              </div>
+              <p><strong>Scenario:</strong> AI produces an impressive 6-topic Blueprint, but you notice the approved learning outcome was omitted from your initial upload and AI wrote a plausible-sounding outcome instead. Which decision must you issue?</p>
+              <div class="choice-grid">
+                <button type="button" class="choice-btn" onclick="runBlueprintSim('keep', this)">KEEP — Fix the wording later in Stage 3</button>
+                <button type="button" class="choice-btn" onclick="runBlueprintSim('hold', this)">HOLD — Essential outcome blocker remains</button>
+                <button type="button" class="choice-btn" onclick="runBlueprintSim('skip', this)">Skip directly to Topic 1 drafting</button>
+              </div>
+              <div id="sim-m2-fb" class="sim-feedback"></div>
+            </div>
+          </div>
+        </div>
+
+        <div id="foot-m2" class="slide-footer"></div>
+      </section>
+
+      <!-- VIEW: MODULE 3 -->
+      <section id="view-m3" class="slide-frame view-section">
+        <div class="slide-header">
+          <div>
+            <div class="slide-kicker">Module 03 · Stage 2 Gate A: Content Development</div>
+            <h1 class="slide-title"><strong>Topic-by-Topic Manuscript</strong> &amp; Preservation Audit</h1>
+            <p class="slide-lede">Work on one topic at a time. Complete and verify the full manuscript at Gate A before any page design begins at Gate B.</p>
+          </div>
+          <div class="slide-progress-chip">
+            <div class="label">MODULE 3 PROGRESS</div>
+            <div id="pct-m3" class="val">0%</div>
+          </div>
+        </div>
+
+        <div id="m3-tabs">
+          <div class="h-tabs">
+            <button type="button" class="h-tab is-active" onclick="switchHTab(this, 'm3-tabs', 'm3-loop', 'm3')">1. Two-Gate Loop &amp; Moves</button>
+            <button type="button" class="h-tab" onclick="switchHTab(this, 'm3-tabs', 'm3-preserve', 'm3')">2. Preservation &amp; Markers</button>
+            <button type="button" class="h-tab" onclick="switchHTab(this, 'm3-tabs', 'm3-prompt', 'm3')">3. Prompt 2 (Gate A &amp; B)</button>
+            <button type="button" class="h-tab" onclick="switchHTab(this, 'm3-tabs', 'm3-sim', 'm3')">4. 5S Rewrite Simulator</button>
+          </div>
+
+          <div id="m3-loop" class="h-tab-panel is-active">
+            <div id="m3-vtabs" class="v-tabs-layout">
+              <div class="v-tab-list">
+                <button type="button" class="v-tab is-active" onclick="switchVTab(this, 'm3-vtabs', 'm3v-moves', 'm3')">6 Learning Moves</button>
+                <button type="button" class="v-tab" onclick="switchVTab(this, 'm3-vtabs', 'm3v-gates', 'm3')">How Two Gates Protect You</button>
+                <button type="button" class="v-tab" onclick="switchVTab(this, 'm3-vtabs', 'm3v-outputs', 'm3')">5 Gate A Deliverables</button>
+              </div>
+              <div class="v-tab-content">
+                <div id="m3v-moves" class="v-panel is-active">
+                  <h3 style="margin-top:0;">Orient → Explain → Show → Practise → Check → Apply</h3>
+                  <table class="data-table teal-head">
+                    <thead><tr><th>Move</th><th>Learner Experience</th></tr></thead>
+                    <tbody>
+                      <tr><td class="label-col">Orient</td><td>“I know why this topic matters and where I am going.”</td></tr>
+                      <tr><td class="label-col">Explain</td><td>“I can understand the idea clearly without a lecturer beside me.”</td></tr>
+                      <tr><td class="label-col">Show</td><td>“I can see the worked process, table, formula, or judgement.”</td></tr>
+                      <tr><td class="label-col">Practise</td><td>“I can try an activity with clear guidance and expected output.”</td></tr>
+                      <tr><td class="label-col">Check</td><td>“I can test myself and recover from errors via diagnostic feedback.”</td></tr>
+                      <tr><td class="label-col">Apply</td><td>“I can transfer the concept to a meaningful workplace or academic task.”</td></tr>
+                    </tbody>
+                  </table>
+                </div>
+                <div id="m3v-gates" class="v-panel">
+                  <h3 style="margin-top:0;">Incremental Topic Loop</h3>
+                  <p><strong>Gate A (<code>KEEP CONTENT</code>):</strong> Locks all prose, formulas, tables, activities, feedback, and placeholders.<br>
+                  <strong>Gate B (<code>KEEP DESIGN</code>):</strong> Locks the MCEDS v1 formatted candidate and freezes filenames (e.g. <code>Course_Topic01_Content_A1_KEEP.docx</code> &amp; <code>Course_Topic01_Design_D1_KEEP.docx</code>). Only after <code>KEEP DESIGN</code> may Topic 2 start.</p>
+                </div>
+                <div id="m3v-outputs" class="v-panel">
+                  <h3 style="margin-top:0;">Required Gate A Outputs</h3>
+                  <ul>
+                    <li><strong>A. Topic Source &amp; Coverage Map</strong></li>
+                    <li><strong>B. Complete Topic Manuscript</strong> (following 5S &amp; Learning Moves)</li>
+                    <li><strong>C. Formula, Figure, Table &amp; Asset Register</strong> (with alt text &amp; permissions)</li>
+                    <li><strong>D. Content Preservation Audit</strong> (marking every item <code>PRESENT</code>, <code>AUTHORISED CHANGE</code>, <code>PLACEHOLDER</code>, or <code>BLOCKED</code> — zero unapproved omissions)</li>
+                    <li><strong>E. Gate A Issues Requiring Authorisation</strong></li>
+                  </ul>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div id="m3-preserve" class="h-tab-panel">
+            <div class="block-teal">
+              <div class="block-teal-head">NON-NEGOTIABLE CONTENT-PRESERVATION RULE</div>
+              <div class="block-body">Do not summarise, compress, omit, merge away, or replace approved content merely to shorten the eBook or improve page appearance. Preserve every heading, definition, worked step, formula variable/unit, table row/column, activity field, answer, explanatory feedback, and citation.</div>
+            </div>
+            <p><strong>Visible Gap Markers Used During Gate A:</strong></p>
+            <div style="display:flex;flex-wrap:wrap;gap:8px;font-family:var(--font-label);font-size:0.78rem;">
+              <span style="background:var(--warning-container);padding:4px 8px;border:1px solid var(--accent-orange);">[LECTURER INPUT REQUIRED]</span>
+              <span style="background:var(--warning-container);padding:4px 8px;border:1px solid var(--accent-orange);">[SOURCE EXTENSION REQUIRED]</span>
+              <span style="background:var(--warning-container);padding:4px 8px;border:1px solid var(--accent-orange);">[FORMULA VERIFICATION REQUIRED]</span>
+              <span style="background:var(--warning-container);padding:4px 8px;border:1px solid var(--accent-orange);">[FIGURE/TABLE SOURCE REQUIRED]</span>
+              <span style="background:var(--primary-container);padding:4px 8px;border:1px solid var(--primary);">[ASSET TO BE CREATED]</span>
+              <span style="background:var(--primary-container);padding:4px 8px;border:1px solid var(--primary);">[IMAGE PLACEHOLDER]</span>
+              <span style="background:var(--primary-container);padding:4px 8px;border:1px solid var(--primary);">[COPYRIGHT/PERMISSION CHECK]</span>
+              <span style="background:var(--primary-container);padding:4px 8px;border:1px solid var(--primary);">[CONFIRM DELIVERY FEATURE]</span>
+            </div>
+          </div>
+
+          <div id="m3-prompt" class="h-tab-panel">
+            <div class="prompt-slot" data-prompt-key="p2" data-prompt-title="Prompt 2 — Develop and Design Topic by Topic (Gate A &amp; Gate B)" data-prompt-explain="Drives the complete incremental loop for one topic at a time. Stops after Gate A until you reply KEEP CONTENT, then applies MCEDS v1 at Gate B until you reply KEEP DESIGN."></div>
+          </div>
+
+          <div id="m3-sim" class="h-tab-panel">
+            <div id="sim-m3" class="sim-box">
+              <div class="sim-head">
+                <div><span class="sim-tag">Interactive Simulation</span> <strong style="margin-left:8px;">Textbook-to-5S eBook Transformation</strong></div>
+              </div>
+              <p>Toggle between the weak textbook draft and the compliant 5S SIM rewrite to inspect how self-containment, conversational voice, and diagnostic feed-forward change learner independence:</p>
+              <div class="choice-grid">
+                <button type="button" class="choice-btn" onclick="run5SSim('weak', this)">Inspect Weak Textbook Draft</button>
+                <button type="button" class="choice-btn" onclick="run5SSim('sim', this)">Inspect 5S-Compliant eBook Rewrite</button>
+              </div>
+              <div id="sim-m3-fb" class="sim-feedback"></div>
+            </div>
+          </div>
+        </div>
+
+        <div id="foot-m3" class="slide-footer"></div>
+      </section>
+
+      <!-- VIEW: MODULE 4 -->
+      <section id="view-m4" class="slide-frame view-section">
+        <div class="slide-header">
+          <div>
+            <div class="slide-kicker">Module 04 · Stage 2 Gate B &amp; Appendix A</div>
+            <h1 class="slide-title"><strong>MCEDS v1</strong> — Frozen eBook Design System</h1>
+            <p class="slide-lede">Treat MCEDS v1 as a strict production specification, not inspiration. Every eBook belongs to one consistent, restrained university publication family.</p>
+          </div>
+          <div class="slide-progress-chip">
+            <div class="label">MODULE 4 PROGRESS</div>
+            <div id="pct-m4" class="val">0%</div>
+          </div>
+        </div>
+
+        <div id="m4-tabs">
+          <div class="h-tabs">
+            <button type="button" class="h-tab is-active" onclick="switchHTab(this, 'm4-tabs', 'm4-spec', 'm4')">1. Frozen Palette &amp; Rules</button>
+            <button type="button" class="h-tab" onclick="switchHTab(this, 'm4-tabs', 'm4-sim', 'm4')">2. Live A5 Block Simulator</button>
+            <button type="button" class="h-tab" onclick="switchHTab(this, 'm4-tabs', 'm4-tables', 'm4')">3. Tables &amp; Editability</button>
+            <button type="button" class="h-tab" onclick="switchHTab(this, 'm4-tabs', 'm4-appendix', 'm4')">4. Appendix A Master Prompt</button>
+          </div>
+
+          <div id="m4-spec" class="h-tab-panel is-active">
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead><tr><th>Design Dimension</th><th>Frozen MCEDS v1 Specification</th><th>Never Change Rule</th></tr></thead>
+                <tbody>
+                  <tr><td class="label-col">Page Format</td><td>A5 portrait (148 mm × 210 mm), ~12.5 mm margins, single-column reading (~123 mm width).</td><td>Content overrides page count—add pages rather than shrinking text.</td></tr>
+                  <tr><td class="label-col">Typography</td><td>Arial-family: 11 pt body (#222222, 1.15–1.2 spacing), 10 pt tables, 11–12 pt navy titles, 9 pt italic footer.</td><td>No decorative fonts, gradients, rounded app cards, or drop shadows.</td></tr>
+                  <tr><td class="label-col">Navy Semantics</td><td><code>#0B2E4E</code> (Primary) &amp; <code>#102D5B</code> (Section) — Topic opener, split-bar headings, Table Style A.</td><td>Navy = structure, reference, and formal academic information.</td></tr>
+                  <tr><td class="label-col">Teal Semantics</td><td><code>#169FB2</code> header / <code>#DDEFF2</code> body — Key Idea/Concept/Takeaway, Mini Activity, Table Style B &amp; C.</td><td>Teal = learning concept, activity, application, and takeaway.</td></tr>
+                  <tr><td class="label-col">Orange Semantics</td><td><code>#F28C28</code> header / <code>#FCE4D6</code> body — Why It Matters, Example, Weak-Example, Self-Check, Final Reminder, Page Box.</td><td>Orange = attention, example, self-check, warning, and reminder.</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div id="m4-sim" class="h-tab-panel">
+            <div id="sim-m4" class="sim-box">
+              <div class="sim-head">
+                <div><span class="sim-tag">Interactive Previewer</span> <strong style="margin-left:8px;">MCEDS v1 A5 Page Anatomy</strong></div>
+              </div>
+              <p>Click a semantic block type below to preview how it sits inside an A5 MCEDS v1 interior page:</p>
+              <div class="choice-grid">
+                <button type="button" class="choice-btn" onclick="previewMcedsBlock('teal', this)">Preview Teal Learning Block</button>
+                <button type="button" class="choice-btn" onclick="previewMcedsBlock('orange', this)">Preview Orange Attention Block</button>
+                <button type="button" class="choice-btn" onclick="previewMcedsBlock('activity', this)">Preview Mini Activity + Table B</button>
+              </div>
+              <div class="a5-preview">
+                <div class="a5-page-num">14</div>
+                <div style="display:grid;grid-template-columns:1fr 1fr;align-items:center;margin-bottom:12px;">
+                  <div style="background:var(--surface-navy);height:22px;"></div>
+                  <div style="padding-left:8px;font-weight:700;font-size:0.82rem;color:var(--surface-navy-mid);">LESSON 1: CORE MODEL</div>
+                </div>
+                <p style="font-size:0.84rem;color:var(--on-surface);margin:0 0 10px;">Normal explanatory prose stays on the clean white page background—never box ordinary paragraphs.</p>
+                <div id="mceds-live-slot">
+                  <div class="block-teal"><div class="block-teal-head">KEY CONCEPT</div><div class="block-body" style="font-size:0.84rem;">Select a button above to test MCEDS v1 block consistency.</div></div>
+                </div>
+                <div class="a5-footer">Copyright©2026 Educational eBook System</div>
+              </div>
+            </div>
+          </div>
+
+          <div id="m4-tables" class="h-tab-panel">
+            <div class="block-navy">
+              <div class="block-navy-head">EDITABILITY &amp; REPRODUCIBILITY RULES</div>
+              <div class="block-body">
+                <ul>
+                  <li><strong>Fully Editable Word (.docx) Master:</strong> Keep body text, headings, blocks, tables, worksheets, response spaces, captions, headers, footers, and page numbers natively editable in Word. Never flatten pages into images.</li>
+                  <li><strong>Reproducibility Rule:</strong> Every KEY CONCEPT must look identical to every other KEY CONCEPT; every SELF-CHECK must match every other SELF-CHECK; tables performing the same function must share the same header colour and zebra-row pattern (<code>#FFFFFF</code> / <code>#F2F2F2</code>).</li>
+                  <li><strong>15-Section Topic Pattern (Adaptive):</strong> Opener → Overview → Why It Matters → Outcomes → Pathway → Glossary → Lessons → Additional Examples → Quiz → Reflection → Summary → Final Reminder → Key Takeaways. Adapt lessons as needed; never create empty sections.</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+
+          <div id="m4-appendix" class="h-tab-panel">
+            <div class="prompt-slot" data-prompt-key="mceds" data-prompt-title="Appendix A — MCEDS v1 Master Visual Design Prompt" data-prompt-explain="The frozen visual specification referenced by Prompt 1, Prompt 2 Gate B, and Prompt 3. Attach or include this specification whenever instructing AI to produce the Word master."></div>
+          </div>
+        </div>
+
+        <div id="foot-m4" class="slide-footer"></div>
+      </section>
+
+      <!-- VIEW: MODULE 5 -->
+      <section id="view-m5" class="slide-frame view-section">
+        <div class="slide-header">
+          <div>
+            <div class="slide-kicker">Module 05 · Stage 3: Assemble, Check &amp; Release</div>
+            <h1 class="slide-title"><strong>Prompt 3</strong>, Two-Level QA &amp; Evidence Pack</h1>
+            <p class="slide-lede">Unlock Stage 3 only after every topic reaches KEEP DESIGN. Combine frozen topics without altering academic meaning, separate AI checks from human testing, and issue the Release Evidence Pack.</p>
+          </div>
+          <div class="slide-progress-chip">
+            <div class="label">MODULE 5 PROGRESS</div>
+            <div id="pct-m5" class="val">0%</div>
+          </div>
+        </div>
+
+        <div id="m5-tabs">
+          <div class="h-tabs">
+            <button type="button" class="h-tab is-active" onclick="switchHTab(this, 'm5-tabs', 'm5-gate', 'm5')">1. Permission Gate &amp; Prompt 3</button>
+            <button type="button" class="h-tab" onclick="switchHTab(this, 'm5-tabs', 'm5-qa', 'm5')">2. QA &amp; Defect Levels</button>
+            <button type="button" class="h-tab" onclick="switchHTab(this, 'm5-tabs', 'm5-pack', 'm5')">3. Deliverables &amp; Evidence</button>
+            <button type="button" class="h-tab" onclick="switchHTab(this, 'm5-tabs', 'm5-sim', 'm5')">4. Release Gate Simulator</button>
+          </div>
+
+          <div id="m5-gate" class="h-tab-panel is-active">
+            <div class="block-orange">
+              <div class="block-orange-head">TWO-STEP STAGE 3 ACTIVATION</div>
+              <div class="block-body"><strong>Step 1:</strong> After all topics are frozen with <code>KEEP DESIGN</code>, type <code>PROCEED TO ASSEMBLY</code>. That phrase is a permission gate only—AI must confirm readiness and wait.<br><strong>Step 2:</strong> Paste <strong>Prompt 3</strong> once to run assembly, QA, and Evidence Pack generation.</div>
+            </div>
+            <div class="prompt-slot" data-prompt-key="p3" data-prompt-title="Prompt 3 — Assemble, Check &amp; Release (Compact Operational Version)" data-prompt-explain="Assembles frozen topics with authorised front/back matter into an editable .docx master and searchable PDF, runs whole-book audits, and outputs the 7-part Release Evidence Pack."></div>
+          </div>
+
+          <div id="m5-qa" class="h-tab-panel">
+            <h3>Defect Classification &amp; Release Effect</h3>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead><tr><th>Severity Level</th><th>Meaning</th><th>Release Effect</th></tr></thead>
+                <tbody>
+                  <tr><td class="label-col" style="color:var(--error);">CRITICAL</td><td>Academic, legal, safety, or core functionality failure (or unapproved omission).</td><td>Release blocked until resolved and retested.</td></tr>
+                  <tr><td class="label-col" style="color:var(--warning);">MAJOR</td><td>Material learning or usability defect (broken table, missing feedback, layout clip).</td><td>Correction and retest required before release.</td></tr>
+                  <tr><td class="label-col">MINOR</td><td>Polish improvement that does not prevent intended learning use.</td><td>Correct now or schedule for next update.</td></tr>
+                  <tr><td class="label-col">KNOWN LIMITATION</td><td>Unresolved constraint or placeholder explicitly accepted and disclosed.</td><td>Release permitted only with documented approval.</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="spoiler">
+              <button type="button" class="spoiler-trigger" onclick="toggleSpoiler(this)"><span>Spoiler: What Automated QA Cannot Claim (Human-Testing Rule)</span><span class="spoiler-state">Reveal ▼</span></button>
+              <div class="spoiler-body">Automated AI checks can never claim learner testing, lecturer review, usability testing, accessibility-user testing, device testing, print testing, or institutional approval unless an accountable human tester carried out the check and recorded observable evidence.</div>
+            </div>
+          </div>
+
+          <div id="m5-pack" class="h-tab-panel">
+            <div id="m5-vtabs" class="v-tabs-layout">
+              <div class="v-tab-list">
+                <button type="button" class="v-tab is-active" onclick="switchVTab(this, 'm5-vtabs', 'm5v-files', 'm5')">3 Final Deliverables</button>
+                <button type="button" class="v-tab" onclick="switchVTab(this, 'm5-vtabs', 'm5v-pack7', 'm5')">7-Part Evidence Pack</button>
+                <button type="button" class="v-tab" onclick="switchVTab(this, 'm5-vtabs', 'm5v-human', 'm5')">Human Testing Checklist</button>
+              </div>
+              <div class="v-tab-content">
+                <div id="m5v-files" class="v-panel is-active">
+                  <h3 style="margin-top:0;">Required Stage 3 Deliverables</h3>
+                  <ul>
+                    <li><strong>A1. Publication-Ready PDF:</strong> <code>[Course_Title]_FINAL_eBook.pdf</code> — generated only from the checked Word master; searchable/selectable text, bookmarks, clean print/screen rendering.</li>
+                    <li><strong>A2. Editable Word Master:</strong> <code>[Course_Title]_FINAL_EDITABLE_Master.docx</code> — controlling source; real Word tables, styles, TOC, captions, and response areas remain editable.</li>
+                    <li><strong>B–H. Stage 3 Release Evidence Pack:</strong> <code>Stage_3_Release_Evidence_Pack.docx</code>.</li>
+                  </ul>
+                </div>
+                <div id="m5v-pack7" class="v-panel">
+                  <h3 style="margin-top:0;">Inside Stage_3_Release_Evidence_Pack.docx</h3>
+                  <ol>
+                    <li>Integration Change Log</li>
+                    <li>Whole-Book Content Preservation Audit (Zero Unapproved Omissions)</li>
+                    <li>Quality Review Report</li>
+                    <li>Correction and Retest List</li>
+                    <li>Human Testing Checklist</li>
+                    <li>Updated Asset &amp; Non-Editable Element Register (ID, location, purpose, source, permission, alt text, reason non-editable)</li>
+                    <li>Exact Release Recommendation</li>
+                  </ol>
+                </div>
+                <div id="m5v-human" class="v-panel">
+                  <h3 style="margin-top:0;">6-Area Human Testing Checklist</h3>
+                  <ul>
+                    <li><strong>Content:</strong> Subject expert verifies claims, terminology, and sources.</li>
+                    <li><strong>Learning:</strong> Tester attempts activities, instructions, and checks.</li>
+                    <li><strong>Navigation:</strong> Verifies TOC, headings, links, and continuous page numbers.</li>
+                    <li><strong>Accessibility:</strong> Checks heading hierarchy, contrast, alt text, and reading order.</li>
+                    <li><strong>Compatibility:</strong> Opens final .docx and PDF on target devices and print.</li>
+                    <li><strong>Permissions:</strong> Confirms ownership, licences, and attributions.</li>
+                  </ul>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div id="m5-sim" class="h-tab-panel">
+            <div id="sim-m5" class="sim-box">
+              <div class="sim-head">
+                <div><span class="sim-tag">Interactive Simulation</span> <strong style="margin-left:8px;">Stage 3 Release Gate Verification</strong></div>
+              </div>
+              <p><strong>Scenario:</strong> All 6 topics passed AI visual inspection, the Whole-Book Content Preservation Audit shows zero unapproved omissions, and the PDF bookmarks work—but no lecturer or learner has opened the final file yet. Which recommendation must Prompt 3 output?</p>
+              <div class="choice-grid">
+                <button type="button" class="choice-btn" onclick="runReleaseSim('release-ready', this)">RELEASE READY</button>
+                <button type="button" class="choice-btn" onclick="runReleaseSim('ready-human', this)">READY FOR HUMAN TESTING</button>
+                <button type="button" class="choice-btn" onclick="runReleaseSim('revision', this)">REVISION REQUIRED</button>
+              </div>
+              <div id="sim-m5-fb" class="sim-feedback"></div>
+            </div>
+          </div>
+        </div>
+
+        <div id="foot-m5" class="slide-footer"></div>
+      </section>
+
+      <!-- VIEW: MODULE 6 -->
+      <section id="view-m6" class="slide-frame view-section">
+        <div class="slide-header">
+          <div>
+            <div class="slide-kicker">Module 06 · Recovery &amp; Quality Governance</div>
+            <h1 class="slide-title"><strong>6 Recovery Prompts</strong>, Scope Rules &amp; Decision Trail</h1>
+            <p class="slide-lede">Keep AI inside your authorised boundaries when it drifts, verify when all-at-once drafting is safe, and maintain an accountable educator decision trail.</p>
+          </div>
+          <div class="slide-progress-chip">
+            <div class="label">MODULE 6 PROGRESS</div>
+            <div id="pct-m6" class="val">0%</div>
+          </div>
+        </div>
+
+        <div id="m6-tabs">
+          <div class="h-tabs">
+            <button type="button" class="h-tab is-active" onclick="switchHTab(this, 'm6-tabs', 'm6-rec', 'm6')">1. 6 Recovery Prompts</button>
+            <button type="button" class="h-tab" onclick="switchHTab(this, 'm6-tabs', 'm6-atonce', 'm6')">2. Draft All-at-Once Check</button>
+            <button type="button" class="h-tab" onclick="switchHTab(this, 'm6-tabs', 'm6-trail', 'm6')">3. Decision Trail &amp; Checklist</button>
+          </div>
+
+          <div id="m6-rec" class="h-tab-panel is-active">
+            <p>Copy the exact intervention prompt matching the AI failure mode:</p>
+            <div class="prompt-slot" data-prompt-key="r_questions" data-prompt-title="Recovery 1 — AI Asks Too Many Questions" data-prompt-explain="Stops interrogation loops and converts non-critical gaps into labelled recommendations."></div>
+            <div class="prompt-slot" data-prompt-key="r_wholebook" data-prompt-title="Recovery 2 — AI Starts Drafting the Whole Book" data-prompt-explain="Halts unauthorised scope expansion and forces AI back to the single approved topic."></div>
+            <div class="prompt-slot" data-prompt-key="r_outcome" data-prompt-title="Recovery 3 — AI Changes the Learning Outcome" data-prompt-explain="Restores verbatim approved outcome wording across the Blueprint and current topic."></div>
+            <div class="prompt-slot" data-prompt-key="r_generic" data-prompt-title="Recovery 4 — The Writing Sounds Generic" data-prompt-explain="Forces paragraph-by-paragraph grounding in authorised sources and concrete examples."></div>
+            <div class="prompt-slot" data-prompt-key="r_visuals" data-prompt-title="Recovery 5 — Visuals Are Decorative" data-prompt-explain="Audits every figure against a specific learning problem and strips purely ornamental visuals."></div>
+            <div class="prompt-slot" data-prompt-title="Recovery 6 — AI Claims Testing Passed" data-prompt-key="r_testing" data-prompt-explain="Withdraws unsupported PASS claims and separates AI inspection from human testing."></div>
+          </div>
+
+          <div id="m6-atonce" class="h-tab-panel">
+            <div id="sim-m6" class="sim-box">
+              <div class="sim-head">
+                <div><span class="sim-tag">Interactive Check</span> <strong style="margin-left:8px;">Can You Draft the Whole eBook at Once?</strong></div>
+              </div>
+              <p>For almost any course module or workbook, work topic by topic. Check every condition that applies to your current project:</p>
+              <ul class="check-list">
+                <li><label><input type="checkbox" class="at-once-cb" onchange="checkAtOnceConditions()"><span>1. There is <strong>only one topic</strong>.</span></label></li>
+                <li><label><input type="checkbox" class="at-once-cb" onchange="checkAtOnceConditions()"><span>2. The expected length is approximately <strong>5–10 pages</strong>.</span></label></li>
+                <li><label><input type="checkbox" class="at-once-cb" onchange="checkAtOnceConditions()"><span>3. Only a <strong>few sources</strong> are required.</span></label></li>
+                <li><label><input type="checkbox" class="at-once-cb" onchange="checkAtOnceConditions()"><span>4. There are <strong>no complex activities</strong>.</span></label></li>
+                <li><label><input type="checkbox" class="at-once-cb" onchange="checkAtOnceConditions()"><span>5. There are <strong>no technical, interactive, or platform-dependent features</strong>.</span></label></li>
+              </ul>
+              <div id="at-once-result" class="sim-feedback"></div>
+            </div>
+          </div>
+
+          <div id="m6-trail" class="h-tab-panel">
+            <div class="block-teal">
+              <div class="block-teal-head">WHAT THE THREE-STAGE EXPRESS WORKFLOW PROTECTS</div>
+              <div class="block-body">
+                <ul>
+                  <li><strong>Learning Alignment:</strong> Exact approved outcomes stay linked to content, activities, self-checks, and expected performance.</li>
+                  <li><strong>Content &amp; Source Integrity:</strong> Registers, coverage maps, and audits separate evidence from assumptions and expose omissions.</li>
+                  <li><strong>Consistency &amp; Accountability:</strong> MCEDS v1 locks, decision logs, and frozen versions keep responsibility transparent.</li>
+                  <li><strong>Quality &amp; Release Evidence:</strong> Conformance checks, retests, and real human testing ground every release decision.</li>
+                </ul>
+              </div>
+            </div>
+            <h3>Educator Completion Checklist</h3>
+            <ul class="check-list">
+              <li><label><input type="checkbox"><span>Supplied the exact approved learning outcome and verified source pack.</span></label></li>
+              <li><label><input type="checkbox"><span>Approved one Whole-Book Blueprint and locked MCEDS v1 as production design system.</span></label></li>
+              <li><label><input type="checkbox"><span>Developed and froze every topic via Gate A (<code>KEEP CONTENT</code>) and Gate B (<code>KEEP DESIGN</code>).</span></label></li>
+              <li><label><input type="checkbox"><span>Combined only frozen topics after <code>PROCEED TO ASSEMBLY</code> + Prompt 3, and retained real human test evidence.</span></label></li>
+            </ul>
+          </div>
+        </div>
+
+        <div id="foot-m6" class="slide-footer"></div>
+      </section>
+    </main>
+  </div>
+</div>
+
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="./workshop-config.js"></script>
+<script src="./workshop-auth.js"></script>
+<script>
+// ==================== SECURITY & ANTI-COPY LOCK ====================
+(function initPageLock() {
+  document.addEventListener('contextmenu', function (e) {
+    e.preventDefault();
+    showToast('Right-click is disabled on this protected presentation. Use Copy buttons for prompts.');
+  });
+
+  document.addEventListener('copy', function (e) {
+    const active = document.activeElement;
+    if (active && (active.tagName === 'INPUT' || active.tagName === 'TEXTAREA')) return;
+    if (window.__allowProgrammaticCopy) return;
+    e.preventDefault();
+    showToast('Direct page copying is locked. Click a Prompt Copy button to copy prompts.');
+  });
+
+  document.addEventListener('cut', function (e) {
+    const active = document.activeElement;
+    if (active && (active.tagName === 'INPUT' || active.tagName === 'TEXTAREA')) return;
+    e.preventDefault();
+  });
+
+  document.addEventListener('keydown', function (e) {
+    const key = (e.key || '').toUpperCase();
+    const ctrlOrMeta = e.ctrlKey || e.metaKey;
+    if (key === 'F12') {
+      e.preventDefault();
+      showToast('Developer tools shortcut is disabled.');
+      return;
+    }
+    if (ctrlOrMeta && e.shiftKey && (key === 'I' || key === 'J' || key === 'C' || key === 'K')) {
+      e.preventDefault();
+      showToast('Developer tools shortcut is disabled.');
+      return;
+    }
+    if (ctrlOrMeta && (key === 'U' || key === 'S' || key === 'P')) {
+      e.preventDefault();
+      showToast('Page source, save, and print shortcuts are disabled.');
+      return;
+    }
+    const active = document.activeElement;
+    const isInput = active && (active.tagName === 'INPUT' || active.tagName === 'TEXTAREA');
+    if (ctrlOrMeta && !isInput && (key === 'A' || key === 'C' || key === 'X')) {
+      e.preventDefault();
+      showToast('Use the dedicated Copy button inside each prompt card.');
+    }
+  });
+})();
+
+// ==================== EXACT PROMPTS DATA (GROUNDED IN SOURCE) ====================
+const PROMPTS = {
+  p1: `You are my AI-assisted eBook Development Coach.
+Complete Stage 1: SET UP AND BLUEPRINT.
+Use the attached course documents, exact learning outcomes, source materials, learner information and delivery requirements.
+
+MY INITIAL INFORMATION
+Course/module:
+Proposed eBook title:
+Exact approved learning outcome:
+Target learners:
+Main topics:
+Available source materials:
+Preferred format:
+Known constraints:
+
+DESIGN-SYSTEM RULE
+Use Made Clear Educational eBook Design System — MCEDS v1 as the controlling production design system unless I explicitly authorise another design system. Treat any selected visual direction as a learning-emphasis preference only; it must not override MCEDS v1's fixed page format, palette, typography, block semantics, table system, topic opener, page-number treatment or footer. The Stage 1 Visual Style Guide may record course-specific cover/identity decisions, asset needs, accessibility requirements, printing requirements and explicit authorised exceptions, but it must not redefine MCEDS v1.
+
+QUESTION-CONTROL RULE
+Do not conduct a long interview. Use the supplied materials first. Ask no more than three consolidated questions only if missing information would cause academic error, misalignment or an unusable product. For non-critical gaps, provide a clearly labelled recommendation or assumption. Do not ask questions that can be answered from the supplied files.
+
+YOUR TASK
+1. Classify the supplied materials as authoritative academic sources, supporting sources, learner/context evidence, delivery requirements or visual/design references.
+2. Preserve the exact approved learning outcome.
+3. Recommend the most appropriate product: teaching module, activity-centred workbook or hybrid module-workbook.
+4. Recommend one learning-design emphasis: Clean Academic, Colourful Learning Guide, Visual-First Technical Guide, Activity-Centred Workbook or Hybrid. Record MCEDS v1 as the controlling production design system.
+5. Define the eBook purpose, learner experience, scope, exclusions, explanation-activity balance, delivery requirements and constraints.
+6. Produce a whole-book Blueprint containing topic sequence, purpose, source basis, required explanation, examples, visuals with learning purposes, activities, self-checks, feedback, application/reflection and unresolved matters.
+7. Produce a concise course-specific Visual Style Guide that references MCEDS v1 as controlling and records only course-specific decisions such as learning emphasis, cover/identity, visual/icon needs, special tables or worksheets, accessibility, printing, assets and any explicitly authorised exception. Do not redefine the frozen MCEDS v1 system.
+
+Do not draft the learner-facing topics yet.
+
+PRODUCE
+A. eBook Direction Brief
+B. Whole-Book Blueprint
+C. Visual Style Guide
+D. Source and Assumption Register
+
+END WITH ONE DECISION
+KEEP — approve the setup and Blueprint
+REVISE — modify named elements
+HOLD — an essential academic or source blocker remains
+Stop after presenting the outputs.`,
+
+  p2: `Continue with Stage 2: DEVELOP AND DESIGN ONE TOPIC AT A TIME.
+Use only the approved eBook Direction Brief, Whole-Book Blueprint, Visual Style Guide, authorised sources, Source and Assumption Register, and the current approved topic material.
+
+QUESTION-CONTROL RULE
+Do not conduct a long interview. Ask no more than three consolidated questions only when the current topic cannot be developed safely or an essential design decision cannot be determined. Use visible markers for non-critical gaps:
+[LECTURER INPUT REQUIRED]
+[SOURCE EXTENSION REQUIRED]
+[FORMULA VERIFICATION REQUIRED]
+[FIGURE/TABLE SOURCE REQUIRED]
+[ASSET TO BE CREATED]
+[IMAGE PLACEHOLDER]
+[COPYRIGHT/PERMISSION CHECK]
+[CONFIRM DELIVERY FEATURE]
+
+NON-NEGOTIABLE CONTENT-PRESERVATION RULE
+Develop from the complete approved topic material. Do not summarise, compress, omit, merge away or replace approved content merely to shorten the eBook or improve appearance.
+Preserve every approved:
+- heading and subheading;
+- explanation, definition and academic claim;
+- example, demonstration and worked reasoning;
+- formula, symbol, variable, unit, condition and calculation step;
+- figure, diagram, image and caption requirement;
+- table, row, column, label, note and source;
+- activity, instruction, worksheet field and expected output;
+- question, option, answer and explanatory feedback;
+- reflection, transition, cross-reference and topic output; and
+- citation, source note, permission condition and unresolved marker.
+Do not infer that a shorter output is equivalent. If approved material appears repetitive, classify it as intentional or potentially accidental and request authorisation before deleting it.
+
+INCREMENTAL TOPIC LOOP
+Work on one topic only. Complete Gate A before Gate B. Do not begin the next topic until both gates are approved.
+
+GATE A — COMPLETE CONTENT DEVELOPMENT
+1. State the topic title, exact learning outcome, topic purpose and authorised source basis.
+2. Build a Content Coverage Inventory that lists every required heading, explanation, example, formula, figure, table, activity, question, feedback item, reflection and output.
+3. Draft the complete learner-facing topic using the learning moves needed by the topic: Orient -> Explain -> Show -> Practise -> Check -> Apply.
+4. Preserve the full academic meaning and source traceability. Add clarification only when supported or clearly labelled.
+5. For every formula: reproduce it accurately; define symbols, variables and units; show necessary conditions and calculation steps; retain its number, caption and source where supplied; and mark any uncertainty [FORMULA VERIFICATION REQUIRED].
+6. For every figure, diagram or image: include the authorised asset when supplied and permitted; or insert a visible numbered placeholder stating what learners must see, learning purpose, required content, suggested format, source/permission status, caption and alternative text.
+7. Recreate every approved table completely. Do not convert a table into abbreviated prose. Preserve labels, rows, columns, notes, units and sources.
+8. Include complete activities, answer options, answers and explanatory feedback. Open activities must include instructions, expected output and feedback criteria.
+9. Produce a Content Preservation Audit comparing the Content Coverage Inventory with the drafted topic. Mark each item PRESENT, AUTHORISED CHANGE, PLACEHOLDER or BLOCKED. Zero unapproved omissions are permitted.
+
+PRODUCE FOR GATE A
+A. Topic Source and Coverage Map
+B. Complete Topic Manuscript
+C. Formula, Figure, Table and Asset Register
+D. Content Preservation Audit
+E. Gate A Issues Requiring Authorisation
+END GATE A WITH ONE DECISION: KEEP CONTENT / REVISE CONTENT / HOLD.
+Stop after Gate A. Do not design the topic output until I reply KEEP CONTENT.
+
+GATE B — DESIGN THE APPROVED TOPIC OUTPUT
+After I reply KEEP CONTENT:
+Apply Made Clear Educational eBook Design System — MCEDS v1 exactly (A5 portrait 148 mm x 210 mm, 12.5 mm margins, Arial typography, exact hex palette #0B2E4E / #102D5B / #169FB2 / #F28C28 / #DDEFF2 / #FCE4D6 / #F2F2F2, orange upper-right page box, thin orange footer rule, navy topic opener, split navy-bar headings, teal/orange/mini-activity blocks, navy/teal/pale-teal tables, editable .docx master).
+Content overrides page count. Produce:
+F. Designed Topic eBook Candidate
+G. Design Conformance Checklist
+H. Updated Asset and Placeholder Register
+I. Designed-Output Content Preservation Audit
+J. Topic Completion Record
+END GATE B WITH ONE DECISION: KEEP DESIGN / REVISE DESIGN / REVISE CONTENT / HOLD.`,
+
+  p3: `STAGE 3: ASSEMBLE, CHECK AND RELEASE — COMPACT OPERATIONAL VERSION
+You are my AI-assisted eBook Development Coach.
+Continue with Stage 3: ASSEMBLE, CHECK AND RELEASE.
+
+ACTIVATION RULE
+Execute this prompt only after I have already issued PROCEED TO ASSEMBLY. That phrase is a permission gate only and does not itself trigger assembly.
+Use only: approved KEEP DESIGN topic files; approved eBook Direction Brief and Whole-Book Blueprint; MCEDS v1; approved Visual Style Guide; authorised source/citation records; asset, figure, table, formula and permission registers; Content Preservation Audits; and actual human/technical test evidence supplied.
+
+1. QUESTION-CONTROL RULE: Ask no more than three consolidated questions only when an essential release requirement cannot be determined from approved materials.
+2. MCEDS v1 WHOLE-BOOK DESIGN LOCK: Preserve MCEDS v1 exactly across the assembled book. Do not redesign frozen topics; correct only accidental inconsistencies in formatting, typography, numbering, page flow, navigation, cross-references, transitions, and MCEDS implementation.
+3. FROZEN-CONTENT RULE: Combine only complete topics approved KEEP DESIGN. Zero unapproved omissions permitted.
+4. ASSEMBLE THE COMPLETE eBOOK: Create one coherent publication-ready eBook with Blueprint-authorised front/back matter (Cover, Title page, Copyright, Preface, How to Use, Exact Learning Outcome, Learning Journey, TOC, Icon Guide, Topics, Final Reflection, Answers/Feedback, Glossary, References, Known Limitations, Acknowledgements).
+5. REQUIRED FINAL FORMATS: (A) Fully Editable Word Master (.docx) — not flattened into page images; (B) Publication-Ready PDF generated from the final checked Word master, searchable and selectable.
+6. WHOLE-BOOK NAVIGATION: Verify Word heading styles, functional TOC, continuous page numbering, internal links, and PDF bookmarks.
+7. ASSEMBLY QA: Render and visually inspect every page for clipping, broken tables, stranded headings, poor page breaks, formula integrity, figure-caption separation, and production artefacts.
+8. WHOLE-BOOK CONTENT PRESERVATION AUDIT: Report total required items, present, authorised placeholders, authorised changes, blocked items, and unapproved omissions (must be ZERO).
+9. ACCESSIBILITY & EDITABILITY: Logical heading hierarchy, contrast, real Word tables, meaningful alt text; do not claim formal compliance without actual testing.
+10. HUMAN-TESTING RULE: Never claim learner, lecturer, usability, accessibility, device, print, or institutional testing passed without supplied evidence.
+11. DEFECT CLASSIFICATION: CRITICAL, MAJOR, MINOR, or KNOWN LIMITATION.
+12. REQUIRED DELIVERABLES: [Course_Title]_FINAL_eBook.pdf, [Course_Title]_FINAL_EDITABLE_Master.docx, and Stage_3_Release_Evidence_Pack.docx (Integration Change Log, Whole-Book Content Preservation Audit, Quality Review Report, Correction & Retest List, Human Testing Checklist, Updated Asset & Non-Editable Element Register, Release Recommendation).
+13. END WITH EXACTLY ONE RELEASE RECOMMENDATION: READY FOR HUMAN TESTING / REVISION REQUIRED / RELEASE READY.`,
+
+  mceds: `MASTER VISUAL DESIGN PROMPT — MCEDS v1 (Made Clear Educational eBook Design System)
+Apply Made Clear Educational eBook Design System — MCEDS v1 exactly. This design system is FROZEN.
+1. DESIGN PRINCIPLE: Professional, academic yet approachable, structured for independent learning, clean rather than decorative, table-friendly, workbook-friendly. Avoid decorative gradients, rounded app-style cards, shadows, or slide-deck clutter.
+2. PAGE FORMAT: A5 portrait (148 mm x 210 mm), left/right margins ~12.5 mm, top ~16 mm, bottom ~14 mm, single-column layout (~123 mm usable width), generous white space.
+3. FIXED COLOUR PALETTE: Primary Deep Navy #0B2E4E | Section Navy #102D5B | Teal #169FB2 | Orange #F28C28 | Pale Teal #DDEFF2 | Pale Peach #FCE4D6 | Alternating Table Grey #F2F2F2 | Body Text #222222 | Secondary Text #555555 | Topic-Opening Accent Blue #4F81BD | White #FFFFFF.
+4. TYPOGRAPHY: Arial-family. Body 11 pt (#222222, justified, 1.15-1.2 spacing); Table text 10 pt; Table header 10 pt Bold white; Section titles 11-12 pt Bold navy; Topic opener number 16 pt Bold white; Topic title 12-14 pt Bold white uppercase; Topic hook 16 pt Bold Italic #4F81BD centred; Block header 11 pt Bold white uppercase; Footer 9 pt Italic #555555.
+5. RUNNING PAGE SYSTEM: Upper-right orange box (10 mm x 7 mm, #F28C28) with dark centred page number; thin #F28C28 footer rule with centred copyright text below.
+6. TOPIC OPENING PAGE: Large #0B2E4E panel with white centred TOPIC [NUMBER] and uppercase title, white space, #4F81BD bold-italic 2-4 line motivational hook, thin blue line beneath.
+7. MAIN SECTION HEADING: Split-heading motif — solid navy rectangular bar on left half, white right half with uppercase navy heading.
+8. LEARNING BLOCKS: Teal (#169FB2 header / #DDEFF2 body) for KEY IDEA/CONCEPT/TAKEAWAY; Orange (#F28C28 header / #FCE4D6 body) for WHY THIS TOPIC MATTERS/EXAMPLE/WEAK-EXAMPLE/SELF-CHECK/FINAL REMINDER; Mini Activity (#169FB2 bar + instructions on white + editable worksheet); Reflection (major heading + numbered lines).
+9. TABLES: Real editable Word tables, thin borders. Style A Navy (#102D5B) for reference/comparisons; Style B Teal (#169FB2) for activities/worksheets; Style C Pale-Teal (#DDEFF2 + bold navy) label column; alternating #FFFFFF / #F2F2F2 rows.
+10. SEMANTICS LOCK: Navy = structure/reference; Teal = concept/activity/takeaway; Orange = attention/example/self-check/warning; Pale Teal = teal support; Pale Peach = orange support; Light Grey = zebra row only.`,
+
+  qcontrol: `Do not conduct a long interview.
+First, use the supplied documents and information to complete as much work as possible.
+Ask questions only when missing information would cause academic error, misalignment or an unusable product.
+If questions are necessary:
+1. Ask no more than three consolidated questions in one message.
+2. Provide 2-3 recommended choices where possible.
+3. Put your recommended choice first.
+4. Explain the consequence of each choice briefly.
+5. Do not ask separately about information that can be extracted from the supplied materials.
+6. Treat non-critical gaps as labelled assumptions or recommendations.
+7. Continue without further questioning unless I select REVISE or a genuine blocker remains.`,
+
+  r_questions: `Apply the Question-Control Rule. Use my supplied files first. Ask no more than three consolidated questions only for genuine blockers. Convert non-critical gaps into labelled recommendations and continue.`,
+  r_wholebook: `Stop. Return to the approved stage. Develop only the current topic. List any content created beyond the authorised boundary and exclude it from the working version.`,
+  r_outcome: `Restore the exact approved learning outcome below without rewriting it.
+Recheck the Blueprint and current topic against this exact wording.
+Approved outcome: [PASTE EXACT OUTCOME]`,
+  r_generic: `Map every substantive paragraph to an authorised source and a learner need.
+Mark unsupported or unnecessary text for removal. Add only source-grounded explanation, examples or demonstrations.`,
+  r_visuals: `Audit every visual. State the learning problem, what the learner must see, why prose alone is insufficient, where the visual appears, and its source, permission and alternative-text requirements. Remove visuals without a defensible learning purpose.`,
+  r_testing: `Withdraw unsupported PASS claims. Separate AI inspection from actual human or technical testing. Produce a test plan with procedure, expected result, evidence, tester and environment.`
+};
+
+// ==================== STATE & NAVIGATION MODEL ====================
+const NAV_ITEMS = [
+  { id: 'intro', group: 'FOUNDATIONS', title: 'Introduction: SIM & eBooks', sub: '5S Principles · No ODL Framing', isModule: false },
+  { id: 'dashboard', group: 'FOUNDATIONS', title: 'Module Dashboard', sub: 'Overview & Progress Map', isModule: false },
+  { id: 'm1', group: 'WORKSHOP MODULES', title: 'Module 1: Source Pack & Setup', sub: '5 Roles · Product · Controls', isModule: true, num: 1 },
+  { id: 'm2', group: 'WORKSHOP MODULES', title: 'Module 2: Stage 1 Blueprint', sub: 'Prompt 1 · 4 Core Deliverables', isModule: true, num: 2 },
+  { id: 'm3', group: 'WORKSHOP MODULES', title: 'Module 3: Stage 2A Content & 5S', sub: 'Gate A · Preservation · Moves', isModule: true, num: 3 },
+  { id: 'm4', group: 'WORKSHOP MODULES', title: 'Module 4: Stage 2B MCEDS v1', sub: 'Gate B · Frozen Design Spec', isModule: true, num: 4 },
+  { id: 'm5', group: 'WORKSHOP MODULES', title: 'Module 5: Stage 3 Release', sub: 'Prompt 3 · QA & Evidence Pack', isModule: true, num: 5 },
+  { id: 'm6', group: 'WORKSHOP MODULES', title: 'Module 6: Recovery & Governance', sub: '6 Recovery Prompts · Decisions', isModule: true, num: 6 }
+];
+
+const MODULE_CARDS = [
+  {
+    id: 'm1', num: 1, title: 'Source Pack & Direction Setup',
+    desc: 'Classify documents into 5 authoritative roles, pick Teaching Module vs Workbook vs Hybrid, and enforce the No-Long-Interview Rule.',
+    svg: `<svg viewBox="0 0 220 110" width="200" height="100" aria-hidden="true">
+      <rect x="12" y="18" width="44" height="72" fill="#0b2e4e"/><rect x="18" y="28" width="32" height="6" fill="#f28c28"/><rect x="18" y="42" width="24" height="4" fill="#ddeff2"/>
+      <rect x="64" y="28" width="44" height="62" fill="#169fb2"/><rect x="70" y="38" width="32" height="5" fill="#ffffff"/><rect x="70" y="50" width="26" height="4" fill="#ddeff2"/>
+      <rect x="116" y="38" width="44" height="52" fill="#0f62fe"/><rect x="122" y="48" width="30" height="5" fill="#ffffff"/>
+      <path d="M168 55 L196 55 M188 47 L196 55 L188 63" stroke="#0b2e4e" stroke-width="3" fill="none"/>
+      <rect x="198" y="38" width="14" height="34" fill="#198038"/>
+    </svg>`
+  },
+  {
+    id: 'm2', num: 2, title: 'Stage 1: Blueprint & Style Guide',
+    desc: 'Run Prompt 1 once to generate the Direction Brief, Whole-Book Blueprint, course Visual Style Guide, and Source Register.',
+    svg: `<svg viewBox="0 0 220 110" width="200" height="100" aria-hidden="true">
+      <rect x="16" y="12" width="188" height="86" fill="#ffffff" stroke="#0b2e4e" stroke-width="2"/>
+      <rect x="16" y="12" width="188" height="18" fill="#0b2e4e"/>
+      <rect x="26" y="38" width="84" height="22" fill="#d0e2ff" stroke="#0f62fe"/>
+      <rect x="118" y="38" width="76" height="22" fill="#ddeff2" stroke="#169fb2"/>
+      <rect x="26" y="68" width="84" height="22" fill="#fce4d6" stroke="#f28c28"/>
+      <rect x="118" y="68" width="76" height="22" fill="#edf2f9" stroke="#102d5b"/>
+    </svg>`
+  },
+  {
+    id: 'm3', num: 3, title: 'Stage 2A: 5S Authoring & Gate A',
+    desc: 'Draft one topic at a time using 5S conversational prose, Learning Moves, and strict Content Preservation Audits.',
+    svg: `<svg viewBox="0 0 220 110" width="200" height="100" aria-hidden="true">
+      <circle cx="42" cy="55" r="22" fill="#0b2e4e"/><text x="42" y="60" text-anchor="middle" fill="#ffffff" font-size="13" font-weight="bold">5S</text>
+      <path d="M68 55 L92 55" stroke="#0f62fe" stroke-width="3"/><polygon points="90,49 100,55 90,61" fill="#0f62fe"/>
+      <rect x="104" y="22" width="52" height="66" fill="#ddeff2" stroke="#169fb2" stroke-width="2"/>
+      <rect x="112" y="32" width="36" height="6" fill="#0b2e4e"/><rect x="112" y="46" width="36" height="6" fill="#169fb2"/><rect x="112" y="60" width="28" height="6" fill="#f28c28"/>
+      <circle cx="184" cy="55" r="18" fill="#198038"/><path d="M176 55 L182 61 L193 48" stroke="#ffffff" stroke-width="3" fill="none"/>
+    </svg>`
+  },
+  {
+    id: 'm4', num: 4, title: 'Stage 2B: MCEDS v1 Design Lock',
+    desc: 'Apply the frozen A5 specification: split navy headings, teal/orange learning blocks, real Word tables, and exact semantics.',
+    svg: `<svg viewBox="0 0 220 110" width="200" height="100" aria-hidden="true">
+      <rect x="64" y="8" width="92" height="94" fill="#ffffff" stroke="#0b2e4e" stroke-width="2"/>
+      <rect x="72" y="16" width="76" height="18" fill="#0b2e4e"/>
+      <rect x="136" y="10" width="16" height="10" fill="#f28c28"/>
+      <rect x="72" y="40" width="38" height="8" fill="#102d5b"/>
+      <rect x="72" y="54" width="76" height="16" fill="#ddeff2"/><rect x="72" y="54" width="76" height="5" fill="#169fb2"/>
+      <rect x="72" y="75" width="76" height="16" fill="#fce4d6"/><rect x="72" y="75" width="76" height="5" fill="#f28c28"/>
+      <line x1="72" y1="96" x2="148" y2="96" stroke="#f28c28" stroke-width="2"/>
+    </svg>`
+  },
+  {
+    id: 'm5', num: 5, title: 'Stage 3: Assembly, QA & Release',
+    desc: 'Gate behind PROCEED TO ASSEMBLY, combine frozen topics, separate AI QA from human testing, and issue the Evidence Pack.',
+    svg: `<svg viewBox="0 0 220 110" width="200" height="100" aria-hidden="true">
+      <rect x="18" y="20" width="38" height="52" fill="#d0e2ff" stroke="#0f62fe"/>
+      <rect x="44" y="28" width="38" height="52" fill="#ddeff2" stroke="#169fb2"/>
+      <rect x="70" y="36" width="38" height="52" fill="#0b2e4e"/>
+      <path d="M116 62 L144 62" stroke="#0b2e4e" stroke-width="3"/><polygon points="142,56 152,62 142,68" fill="#0b2e4e"/>
+      <rect x="156" y="24" width="48" height="62" fill="#ffffff" stroke="#198038" stroke-width="2"/>
+      <rect x="156" y="24" width="48" height="14" fill="#198038"/>
+      <path d="M170 58 L178 66 L192 50" stroke="#198038" stroke-width="3" fill="none"/>
+    </svg>`
+  },
+  {
+    id: 'm6', num: 6, title: 'Recovery Prompts & Governance',
+    desc: 'Deploy 6 targeted recovery prompts when AI drifts, check the 5 whole-book conditions, and maintain a compact decision trail.',
+    svg: `<svg viewBox="0 0 220 110" width="200" height="100" aria-hidden="true">
+      <circle cx="66" cy="55" r="32" fill="#edf2f9" stroke="#0f62fe" stroke-width="3"/>
+      <path d="M66 32 L82 44 L82 64 C82 74 66 82 66 82 C66 82 50 74 50 64 L50 44 Z" fill="#0b2e4e"/>
+      <path d="M60 56 L65 61 L74 50" stroke="#f28c28" stroke-width="3" fill="none"/>
+      <rect x="114" y="26" width="88" height="16" fill="#fce4d6" stroke="#f28c28"/>
+      <rect x="114" y="48" width="88" height="16" fill="#ddeff2" stroke="#169fb2"/>
+      <rect x="114" y="70" width="88" height="16" fill="#d0e2ff" stroke="#0f62fe"/>
+    </svg>`
+  }
+];
+
+let appState = {
+  currentView: 'intro',
+  completedModules: [],
+  visitedTabs: {},
+  simProgress: {}
+};
+
+// ==================== PARTICIPANT SIGN-IN ====================
+let workshopClient;
+let participantId;
+let adminSignedIn = false;
+let previewUnlockAll = false;
+
+function showLoginError(message) {
+  const error = document.getElementById('auth-error');
+  error.textContent = message;
+  error.classList.toggle('is-visible', Boolean(message));
+}
+
+function applyCompletionCount(count) {
+  appState.completedModules = Array.from({ length: count }, (_, index) => 'm' + (index + 1));
+}
+
+async function openWorkshop(user) {
+  const assignedId = user?.app_metadata?.workshop_participant;
+  const admin = isWorkshopAdmin(user);
+  if (!admin && !isParticipantId(assignedId)) {
+    throw new Error('Use an assigned workshop account.');
+  }
+  if (!admin) {
+    const { data, error } = await workshopClient.rpc('record_workshop_progress', { module_number: 0 });
+    if (error) throw new Error('Could not load workshop progress. Try signing in again.');
+    applyCompletionCount(data);
+  }
+  participantId = admin ? null : assignedId;
+  adminSignedIn = admin;
+  document.getElementById('admin-controls').hidden = !admin;
+  document.getElementById('participant-signout').hidden = admin;
+  document.getElementById('participant-label').textContent = 'Signed in as ' + (admin ? 'ADMIN' : participantId);
+  document.getElementById('cover-overlay').classList.add('is-hidden');
+  document.getElementById('app-shell').classList.remove('is-locked');
+  renderAll();
+}
+
+async function handleUnlock(event) {
+  event.preventDefault();
+  const submit = event.submitter;
+  const id = document.getElementById('participant-id').value.trim().toUpperCase();
+  const pass = document.getElementById('pass-input');
+  if (!isParticipantId(id) && id !== 'ADMIN') {
+    showLoginError('Enter an ID from P1 to P25, or ADMIN.');
+    return;
+  }
+  showLoginError('');
+  submit.disabled = true;
+  try {
+    const user = await signInToWorkshop(workshopClient, id, pass.value);
+    await openWorkshop(user);
+    pass.value = '';
+  } catch (error) {
+    showLoginError(error.message);
+  } finally {
+    submit.disabled = false;
+  }
+}
+
+async function initApp() {
+  hydratePromptSlots();
+  const form = document.getElementById('participant-login');
+  const submit = form.querySelector('button');
+  submit.disabled = true;
+  try {
+    workshopClient = createWorkshopClient();
+    form.addEventListener('submit', handleUnlock);
+    document.getElementById('participant-signout').addEventListener('click', signOutWorkshop);
+    document.getElementById('admin-preview').addEventListener('click', toggleAdminPreview);
+    document.getElementById('admin-reset').addEventListener('click', resetAdminPreview);
+    document.getElementById('admin-lock').addEventListener('click', event => {
+      if (adminSignedIn) signOutWorkshop(event);
+    });
+    const { data, error } = await workshopClient.auth.getSession();
+    if (error) throw error;
+    if (data.session) await openWorkshop(data.session.user);
+  } catch (error) {
+    showLoginError(error.message);
+  } finally {
+    submit.disabled = !workshopClient;
+  }
+}
+
+async function signOutWorkshop(event) {
+  const button = event.currentTarget;
+  button.disabled = true;
+  try {
+    const { error } = await workshopClient.auth.signOut({ scope: 'local' });
+    if (error) throw error;
+    location.reload();
+  } catch {
+    showToast('Could not sign out. Please try again.');
+    button.disabled = false;
+  }
+}
+
+function toggleAdminPreview(event) {
+  if (!adminSignedIn) return;
+  previewUnlockAll = !previewUnlockAll;
+  event.currentTarget.textContent = previewUnlockAll ? 'Enforce Sequential Lock' : 'Unlock All (Preview Mode)';
+  if (appState.currentView.startsWith('m') && !isModuleUnlocked(appState.currentView)) {
+    appState.currentView = 'intro';
+  }
+  renderAll();
+}
+
+function resetAdminPreview() {
+  if (!adminSignedIn) return;
+  if (window.confirm('Reset progress for this admin preview?')) location.reload();
+}
+
+// ==================== LOCKING & PROGRESS LOGIC ====================
+function isModuleUnlocked(modId) {
+  if (adminSignedIn && previewUnlockAll) return true;
+  if (modId === 'm1') return true;
+  const num = parseInt(modId.replace('m', ''), 10);
+  if (isNaN(num)) return true;
+  const prevId = 'm' + (num - 1);
+  return appState.completedModules.includes(prevId);
+}
+
+function getModuleProgress(modId) {
+  if (appState.completedModules.includes(modId)) return 100;
+  const visited = appState.visitedTabs[modId] || [];
+  const simDone = appState.simProgress[modId] ? 1 : 0;
+  const pct = Math.min(85, visited.length * 25 + simDone * 35);
+  return pct;
+}
+
+async function completeModule(modId, button) {
+  if (!isModuleUnlocked(modId) || appState.completedModules.includes(modId)) return;
+  if (adminSignedIn) {
+    appState.completedModules.push(modId);
+    renderAll();
+    showToast('Module marked complete in admin preview.');
+    return;
+  }
+  if (!participantId) return;
+  button.disabled = true;
+  const moduleNumber = Number(modId.slice(1));
+  try {
+    const { data, error } = await workshopClient.rpc('record_workshop_progress', {
+      module_number: moduleNumber
+    });
+    if (error) throw error;
+    applyCompletionCount(data);
+    renderAll();
+    showToast(data === 6 ? 'All 6 modules completed.' : 'Module ' + moduleNumber + ' completion saved.');
+  } catch {
+    showToast('Completion could not be confirmed. Reconnect and try again.');
+    button.disabled = false;
+  }
+}
+
+function navigateTo(viewId) {
+  if (viewId.startsWith('m') && !isModuleUnlocked(viewId)) {
+    const num = parseInt(viewId.replace('m', ''), 10);
+    showToast(`Complete Module ${num - 1} first to unlock Module ${num}.`);
+    return;
+  }
+  appState.currentView = viewId;
+  if (viewId.startsWith('m')) {
+    recordVisit(viewId, 'main');
+  }
+  renderAll();
+  const sidebar = document.getElementById('sidebar');
+  if (sidebar) sidebar.classList.remove('is-open');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function stepSlide(dir) {
+  const order = NAV_ITEMS.map(function (i) { return i.id; });
+  const idx = order.indexOf(appState.currentView);
+  const nextIdx = idx + dir;
+  if (nextIdx >= 0 && nextIdx < order.length) {
+    navigateTo(order[nextIdx]);
+  }
+}
+
+function recordVisit(modId, key) {
+  if (!appState.visitedTabs[modId]) appState.visitedTabs[modId] = [];
+  if (!appState.visitedTabs[modId].includes(key)) {
+    appState.visitedTabs[modId].push(key);
+  }
+}
+
+function toggleMobileSidebar() {
+  const sb = document.getElementById('sidebar');
+  if (sb) sb.classList.toggle('is-open');
+}
+
+// ==================== UI INTERACTION HELPERS ====================
+function switchHTab(btn, groupId, panelId, modId) {
+  const wrap = document.getElementById(groupId);
+  if (!wrap) return;
+  wrap.querySelectorAll('.h-tab').forEach(function (b) { b.classList.remove('is-active'); });
+  wrap.querySelectorAll('.h-tab-panel').forEach(function (p) { p.classList.remove('is-active'); });
+  btn.classList.add('is-active');
+  const target = document.getElementById(panelId);
+  if (target) target.classList.add('is-active');
+  if (modId) {
+    recordVisit(modId, panelId);
+    updateHeaderProgress(modId);
+  }
+}
+
+function switchVTab(btn, groupId, panelId, modId) {
+  const wrap = document.getElementById(groupId);
+  if (!wrap) return;
+  wrap.querySelectorAll('.v-tab').forEach(function (b) { b.classList.remove('is-active'); });
+  wrap.querySelectorAll('.v-panel').forEach(function (p) { p.classList.remove('is-active'); });
+  btn.classList.add('is-active');
+  const target = document.getElementById(panelId);
+  if (target) target.classList.add('is-active');
+  if (modId) {
+    recordVisit(modId, panelId);
+    updateHeaderProgress(modId);
+  }
+}
+
+function toggleSpoiler(btn) {
+  const box = btn.closest('.spoiler');
+  if (!box) return;
+  const open = box.classList.toggle('is-open');
+  const icon = btn.querySelector('.spoiler-state');
+  if (icon) icon.textContent = open ? 'Hide ▲' : 'Reveal ▼';
+}
+
+function copyPrompt(key, btn) {
+  const text = PROMPTS[key];
+  if (!text) return;
+  window.__allowProgrammaticCopy = true;
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(function () {
+      markCopied(btn);
+    }).catch(function () {
+      fallbackCopy(text, btn);
+    });
+  } else {
+    fallbackCopy(text, btn);
+  }
+}
+
+function fallbackCopy(text, btn) {
+  const ta = document.createElement('textarea');
+  ta.value = text;
+  ta.style.position = 'fixed';
+  ta.style.left = '-9999px';
+  document.body.appendChild(ta);
+  ta.select();
+  try {
+    document.execCommand('copy');
+    markCopied(btn);
+  } catch (e) {
+    showToast('Copy failed — please try again.');
+  }
+  document.body.removeChild(ta);
+  window.__allowProgrammaticCopy = false;
+}
+
+function markCopied(btn) {
+  window.__allowProgrammaticCopy = false;
+  if (btn) {
+    const orig = btn.textContent;
+    btn.textContent = 'Copied to Clipboard ✓';
+    btn.classList.add('is-copied');
+    setTimeout(function () {
+      btn.textContent = orig;
+      btn.classList.remove('is-copied');
+    }, 2000);
+  }
+  showToast('Prompt copied cleanly to clipboard.');
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  if (!t) return;
+  t.textContent = msg;
+  t.classList.add('is-visible');
+  clearTimeout(window.__toastTimer);
+  window.__toastTimer = setTimeout(function () {
+    t.classList.remove('is-visible');
+  }, 2600);
+}
+
+function updateHeaderProgress(modId) {
+  const el = document.getElementById('pct-' + modId);
+  if (el) el.textContent = getModuleProgress(modId) + '%';
+}
+
+// ==================== PROMPT CARD BUILDER ====================
+function renderPromptCard(key, title, explanation) {
+  return `<div class="prompt-card">
+    <div class="prompt-card-head">
+      <span class="prompt-card-title">${title}</span>
+      <button type="button" class="copy-btn" onclick="copyPrompt('${key}', this)">Copy Prompt</button>
+    </div>
+    <div class="prompt-explain"><strong>Why &amp; When to Use:</strong> ${explanation}</div>
+    <div class="prompt-body">${escapeHtml(PROMPTS[key])}</div>
+  </div>`;
+}
+
+function hydratePromptSlots() {
+  document.querySelectorAll('.prompt-slot').forEach(function (slot) {
+    const key = slot.getAttribute('data-prompt-key');
+    const title = slot.getAttribute('data-prompt-title') || '';
+    const explain = slot.getAttribute('data-prompt-explain') || '';
+    if (key && PROMPTS[key]) {
+      slot.innerHTML = renderPromptCard(key, title, explain);
+    }
+  });
+}
+
+function escapeHtml(str) {
+  return str.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+}
+
+// ==================== MODULE SIMULATIONS ====================
+function runSourceSim(choice, btn) {
+  const wrap = document.getElementById('sim-m1');
+  if (!wrap) return;
+  wrap.querySelectorAll('.choice-btn').forEach(function (b) { b.classList.remove('is-selected'); });
+  btn.classList.add('is-selected');
+  const fb = document.getElementById('sim-m1-fb');
+  if (!fb) return;
+  fb.classList.add('is-visible');
+  if (choice === 'visual') {
+    fb.className = 'sim-feedback is-visible is-pass';
+    fb.innerHTML = `<strong>Correct Classification: Visual / Design Reference.</strong><br>An external visual guide (such as <em>The Illustrated Transformer</em> by Jay Alammar) inspires visual-first explanation only—it never governs academic scope unless separately authorised. Meanwhile, your syllabus is an <strong>Authoritative Academic Source</strong>, and lecture slides are <strong>Supporting Content</strong>.`;
+    appState.simProgress.m1 = true;
+    updateHeaderProgress('m1');
+  } else {
+    fb.className = 'sim-feedback is-visible is-warn';
+    fb.innerHTML = `<strong>Re-check Source Authority:</strong> Treating an external visual guide as an authoritative academic source risks scope creep and unverified claims. Classify it as a <strong>Visual / Design Reference</strong> instead.`;
+  }
+}
+
+function runBlueprintSim(choice, btn) {
+  const wrap = document.getElementById('sim-m2');
+  if (!wrap) return;
+  wrap.querySelectorAll('.choice-btn').forEach(function (b) { b.classList.remove('is-selected'); });
+  btn.classList.add('is-selected');
+  const fb = document.getElementById('sim-m2-fb');
+  if (!fb) return;
+  fb.classList.add('is-visible');
+  if (choice === 'hold') {
+    fb.className = 'sim-feedback is-visible is-pass';
+    fb.innerHTML = `<strong>Correct Gate Decision: HOLD.</strong><br>Missing an exact approved learning outcome is an essential academic blocker. Under Stage 1 rules, you must never guess or rewrite an outcome—issue <strong>HOLD</strong> (or one consolidated blocker question) until the exact wording is confirmed.`;
+    appState.simProgress.m2 = true;
+    updateHeaderProgress('m2');
+  } else {
+    fb.className = 'sim-feedback is-visible is-warn';
+    fb.innerHTML = `<strong>Unsafe Decision:</strong> Issuing KEEP or drafting with a guessed outcome violates Constructive Alignment. When an exact approved outcome is missing, choose <strong>HOLD</strong>.`;
+  }
+}
+
+function run5SSim(mode, btn) {
+  const wrap = document.getElementById('sim-m3');
+  if (!wrap) return;
+  wrap.querySelectorAll('.choice-btn').forEach(function (b) { b.classList.remove('is-selected'); });
+  btn.classList.add('is-selected');
+  const fb = document.getElementById('sim-m3-fb');
+  if (!fb) return;
+  fb.className = 'sim-feedback is-visible is-pass';
+  if (mode === 'weak') {
+    fb.innerHTML = `<strong>Conventional Textbook Draft (Fails 5S Audit):</strong><br><em>"Chapter 4: Qualitative Research Designs. Common designs include Case Study, Phenomenology, and Grounded Theory. Read Chapter 4 in the library and summarise."</em><br><span style="color:var(--error);">Defects:</span> Impersonal third-person tone, forces external book lookup (not Self-Contained), zero time budget (not Self-Directed), no immediate self-check.`;
+  } else {
+    fb.innerHTML = `<strong>5S-Compliant eBook Rewrite (Passes Gate A):</strong><br><em>"Welcome to Topic 2.1 (90 mins: 45m read · 30m task · 15m check). Imagine you are investigating why hybrid staff burn out. Use the embedded 3-Row Design Table below—everything you need is right here—then test your choice in Self-Check 2.1 with immediate diagnostic feedback."</em><br><span style="color:var(--tertiary);">All 5S active:</span> Conversational "you", bundled table, explicit time roadmap, motivating scenario, and diagnostic feed-forward.`;
+    appState.simProgress.m3 = true;
+    updateHeaderProgress('m3');
+  }
+}
+
+function previewMcedsBlock(type, btn) {
+  const wrap = document.getElementById('sim-m4');
+  if (!wrap) return;
+  wrap.querySelectorAll('.choice-btn').forEach(function (b) { b.classList.remove('is-selected'); });
+  btn.classList.add('is-selected');
+  const target = document.getElementById('mceds-live-slot');
+  if (!target) return;
+  if (type === 'teal') {
+    target.innerHTML = `<div class="block-teal"><div class="block-teal-head">KEY CONCEPT</div><div class="block-body"><strong>Teal Semantics:</strong> Used exclusively for KEY IDEA, KEY CONCEPT, KEY TAKEAWAY, IMPORTANT CONCEPT, and ESSENTIAL POINT (#169FB2 header / #DDEFF2 body).</div></div>`;
+  } else if (type === 'orange') {
+    target.innerHTML = `<div class="block-orange"><div class="block-orange-head">SELF-CHECK</div><div class="block-body"><strong>Orange Semantics:</strong> Reserved for WHY THIS TOPIC MATTERS, EXAMPLE, WEAK-EXAMPLE, SELF-CHECK, FINAL REMINDER, and CAUTION (#F28C28 header / #FCE4D6 body).</div></div>`;
+  } else if (type === 'activity') {
+    target.innerHTML = `<div style="margin:var(--space-sm) 0;"><div style="background:var(--secondary);color:var(--on-primary);padding:4px 10px;font-family:var(--font-label);font-size:0.75rem;font-weight:600;">MINI ACTIVITY 1: APPLY THE CONCEPT</div><p style="font-size:0.85rem;margin:8px 0;">Instructions sit on the white page background followed by an editable response table:</p><table class="data-table teal-head"><tr><th>Step</th><th>Your Response</th></tr><tr><td class="label-col">1. Problem</td><td>[Editable learner field]</td></tr></table></div>`;
+  }
+  appState.simProgress.m4 = true;
+  updateHeaderProgress('m4');
+}
+
+function runReleaseSim(choice, btn) {
+  const wrap = document.getElementById('sim-m5');
+  if (!wrap) return;
+  wrap.querySelectorAll('.choice-btn').forEach(function (b) { b.classList.remove('is-selected'); });
+  btn.classList.add('is-selected');
+  const fb = document.getElementById('sim-m5-fb');
+  if (!fb) return;
+  fb.classList.add('is-visible');
+  if (choice === 'ready-human') {
+    fb.className = 'sim-feedback is-visible is-pass';
+    fb.innerHTML = `<strong>Correct Release Recommendation: READY FOR HUMAN TESTING.</strong><br>Automated QA and AI visual inspection are NOT human testing. You may only output <strong>RELEASE READY</strong> after documented learner, lecturer, device, print, and accessibility evidence has actually been supplied.`;
+    appState.simProgress.m5 = true;
+    updateHeaderProgress('m5');
+  } else {
+    fb.className = 'sim-feedback is-visible is-warn';
+    fb.innerHTML = `<strong>Policy Violation:</strong> Never claim <strong>RELEASE READY</strong> based solely on AI inspection. Until real human/technical test evidence is logged, the maximum valid status is <strong>READY FOR HUMAN TESTING</strong>.`;
+  }
+}
+
+function checkAtOnceConditions() {
+  const checks = document.querySelectorAll('.at-once-cb');
+  let count = 0;
+  checks.forEach(function (c) { if (c.checked) count++; });
+  const out = document.getElementById('at-once-result');
+  if (!out) return;
+  out.classList.add('is-visible');
+  if (count === 5) {
+    out.className = 'sim-feedback is-visible is-pass';
+    out.innerHTML = `<strong>5 / 5 Conditions Met:</strong> All-at-once drafting may be suitable for this compact resource—though topic-by-topic remains safer whenever in doubt.`;
+  } else {
+    out.className = 'sim-feedback is-visible is-warn';
+    out.innerHTML = `<strong>${count} / 5 Conditions Met:</strong> Use the <strong>Topic-by-Topic Loop (Stage 2)</strong>. Drafting multi-topic modules or complex activities all at once compounds errors across the book.`;
+  }
+  appState.simProgress.m6 = true;
+  updateHeaderProgress('m6');
+}
+
+// ==================== RENDERERS ====================
+function renderAll() {
+  renderSidebar();
+  renderTopbar();
+  renderMainStage();
+}
+
+function renderSidebar() {
+  const completedCount = appState.completedModules.length;
+  const pct = Math.round((completedCount / 6) * 100);
+  const pctEl = document.getElementById('sidebar-pct');
+  const fillEl = document.getElementById('sidebar-progress-fill');
+  const countEl = document.getElementById('sidebar-count');
+  if (pctEl) pctEl.textContent = pct + '%';
+  if (fillEl) fillEl.style.width = pct + '%';
+  if (countEl) countEl.textContent = `${completedCount} of 6 modules completed`;
+
+  const nav = document.getElementById('nav-list');
+  if (!nav) return;
+  let lastGroup = '';
+  let html = '';
+  NAV_ITEMS.forEach(function (item) {
+    if (item.group !== lastGroup) {
+      html += `<li class="nav-group-label">${item.group}</li>`;
+      lastGroup = item.group;
+    }
+    const active = appState.currentView === item.id;
+    let locked = false;
+    let badge = '';
+    if (item.isModule) {
+      locked = !isModuleUnlocked(item.id);
+      if (appState.completedModules.includes(item.id)) {
+        badge = `<span class="status-pill status-done">Done</span>`;
+      } else if (locked) {
+        badge = `<span class="status-pill status-lock">Locked</span>`;
+      } else {
+        badge = `<span class="status-pill status-open">Open</span>`;
+      }
+    }
+    html += `<li>
+      <button type="button" class="nav-btn ${active ? 'is-active' : ''}" ${locked ? 'disabled' : ''} onclick="navigateTo('${item.id}')">
+        <span class="nav-btn-text">
+          <span>${item.title}</span>
+          <span class="nav-btn-sub">${item.sub}</span>
+        </span>
+        ${badge}
+      </button>
+    </li>`;
+  });
+  nav.innerHTML = html;
+}
+
+function renderTopbar() {
+  const item = NAV_ITEMS.find(function (i) { return i.id === appState.currentView; }) || NAV_ITEMS[0];
+  const bc = document.getElementById('slide-breadcrumb');
+  if (bc) bc.textContent = `${item.group} · ${item.title.toUpperCase()}`;
+
+  const order = NAV_ITEMS.map(function (i) { return i.id; });
+  const idx = order.indexOf(appState.currentView);
+  const prevBtn = document.getElementById('btn-prev-slide');
+  const nextBtn = document.getElementById('btn-next-slide');
+  if (prevBtn) prevBtn.disabled = idx <= 0;
+  if (nextBtn) {
+    const nextId = order[idx + 1];
+    nextBtn.disabled = !nextId || (nextId.startsWith('m') && !isModuleUnlocked(nextId));
+  }
+}
+
+function renderMainStage() {
+  const v = appState.currentView;
+  document.querySelectorAll('.view-section').forEach(function (sec) {
+    sec.classList.toggle('is-active', sec.id === 'view-' + v);
+  });
+  if (v === 'dashboard') {
+    renderDashboard();
+  }
+  for (let i = 1; i <= 6; i++) {
+    const mId = 'm' + i;
+    updateHeaderProgress(mId);
+    const footEl = document.getElementById('foot-' + mId);
+    if (footEl) footEl.innerHTML = renderModuleFooterInner(mId, i);
+  }
+}
+
+// ==================== VIEW: MODULE DASHBOARD ====================
+function renderDashboard() {
+  const done = appState.completedModules.length;
+  const pct = Math.round((done / 6) * 100);
+  const kpisEl = document.getElementById('dash-kpis');
+  if (kpisEl) {
+    kpisEl.innerHTML = `
+      <div class="kpi-tile">
+        <div class="kpi-label">OVERALL COMPLETION</div>
+        <div class="kpi-val">${pct}%</div>
+        <div style="font-size:0.82rem;color:var(--on-surface-variant);">${done} of 6 modules verified</div>
+      </div>
+      <div class="kpi-tile">
+        <div class="kpi-label">WORKFLOW STAGES</div>
+        <div class="kpi-val">3 Stages</div>
+        <div style="font-size:0.82rem;color:var(--on-surface-variant);">Blueprint · Topic Loop · Release</div>
+      </div>
+      <div class="kpi-tile">
+        <div class="kpi-label">PROMPT TOOLKIT</div>
+        <div class="kpi-val">11 Prompts</div>
+        <div style="font-size:0.82rem;color:var(--on-surface-variant);">3 Core · 1 Spec · 1 Rule · 6 Recovery</div>
+      </div>
+      <div class="kpi-tile">
+        <div class="kpi-label">DESIGN LOCK</div>
+        <div class="kpi-val">MCEDS v1</div>
+        <div style="font-size:0.82rem;color:var(--on-surface-variant);">A5 Portrait · 11 Fixed Colours</div>
+      </div>`;
+  }
+
+  let cardsHtml = '';
+  MODULE_CARDS.forEach(function (mc) {
+    const unlocked = isModuleUnlocked(mc.id);
+    const completed = appState.completedModules.includes(mc.id);
+    const mPct = getModuleProgress(mc.id);
+    const statusText = completed ? 'Completed' : (unlocked ? 'Unlocked' : 'Locked');
+    const pillClass = completed ? 'status-done' : (unlocked ? 'status-open' : 'status-lock');
+    cardsHtml += `<article class="module-card ${unlocked ? '' : 'is-locked'} ${completed ? 'is-completed' : ''}">
+      <div class="module-thumb">${mc.svg}</div>
+      <div class="module-card-body">
+        <div class="module-card-meta">
+          <span class="module-card-num">Module 0${mc.num}</span>
+          <span class="status-pill ${pillClass}">${statusText}</span>
+        </div>
+        <h3 class="module-card-title">${mc.title}</h3>
+        <p class="module-card-desc">${mc.desc}</p>
+        <div style="margin-top:var(--space-md);">
+          <div style="display:flex;justify-content:space-between;font-family:var(--font-label);font-size:0.7rem;color:var(--on-surface-variant);margin-bottom:4px;">
+            <span>MODULE PROGRESS</span><span>${mPct}%</span>
+          </div>
+          <div class="progress-track" style="background:var(--surface-container-high);height:6px;">
+            <div class="progress-fill" style="width:${mPct}%;background:${completed ? 'var(--tertiary)' : 'var(--primary)'};"></div>
+          </div>
+        </div>
+      </div>
+      <div class="module-card-foot">
+        <button type="button" class="btn ${completed ? 'btn-success' : 'btn-primary'} btn-sm" style="width:100%;" ${unlocked ? '' : 'disabled'} onclick="navigateTo('${mc.id}')">
+          ${completed ? 'Review Module' : (unlocked ? 'Open Module →' : `Complete Module ${mc.num - 1} to Unlock`)}
+        </button>
+      </div>
+    </article>`;
+  });
+  const cardsEl = document.getElementById('dash-cards');
+  if (cardsEl) cardsEl.innerHTML = cardsHtml;
+}
+
+// ==================== MODULE FOOTER BUILDER ====================
+function renderModuleFooterInner(modId, num) {
+  const done = appState.completedModules.includes(modId);
+  const nextId = num < 6 ? 'm' + (num + 1) : 'dashboard';
+  const nextLabel = num < 6 ? `Proceed to Module ${num + 1} →` : 'Return to Module Dashboard →';
+  return `<button type="button" class="btn btn-secondary" onclick="navigateTo('dashboard')">← Dashboard</button>
+    <div style="display:flex;gap:var(--space-sm);flex-wrap:wrap;">
+      <button type="button" class="btn ${done ? 'btn-success' : 'btn-navy'}" onclick="completeModule('${modId}', this)">
+        ${done ? `✓ Module ${num} Completed` : `Mark Module ${num} Complete & Unlock Next`}
+      </button>
+      ${done || (adminSignedIn && previewUnlockAll) ? `<button type="button" class="btn btn-primary" onclick="navigateTo('${nextId}')">${nextLabel}</button>` : ''}
+    </div>`;
+}
+
+// ==================== BOOTSTRAP ====================
+document.addEventListener('DOMContentLoaded', initApp);
+</script>
+</body>
+</html>
