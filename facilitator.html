@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Workshop Completion | Facilitator</title>
+  <style>
+    :root { font-family: system-ui, sans-serif; color: #0b2e4e; background: #f4f7fb; }
+    body { margin: 0; }
+    main { max-width: 66rem; margin: 3rem auto; padding: 0 1.25rem; }
+    h1 { margin: 0 0 1rem; font-size: clamp(1.6rem, 4vw, 2.5rem); }
+    form, section { background: white; border: 1px solid #d0dceb; padding: 1.25rem; }
+    form { max-width: 26rem; }
+    label { display: block; font-weight: 600; }
+    input, button { font: inherit; padding: .65rem; }
+    input { display: block; width: 100%; box-sizing: border-box; margin: .45rem 0 .8rem; }
+    button { background: #0b2e4e; color: white; border: 1px solid #0b2e4e; cursor: pointer; }
+    button:disabled { opacity: .6; cursor: wait; }
+    .header, .totals { display: flex; align-items: center; gap: .85rem 1.6rem; flex-wrap: wrap; }
+    .header { justify-content: space-between; }
+    .totals { margin: 1rem 0; }
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; min-width: 34rem; border-collapse: collapse; }
+    th, td { padding: .7rem .55rem; border-bottom: 1px solid #d0dceb; text-align: left; }
+    thead { color: white; background: #102d5b; }
+    tr:nth-child(even) { background: #edf2f9; }
+    [role="alert"] { color: #991b1b; }
+  </style>
+  <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script defer src="./workshop-config.js"></script>
+  <script defer src="./workshop-auth.js"></script>
+  <script defer src="./facilitator.js"></script>
+</head>
+<body>
+  <main>
+    <h1>Workshop completion</h1>
+    <form id="facilitator-login">
+      <p>Sign in as ADMIN with the admin passcode.</p>
+      <label for="facilitator-pass">Admin passcode</label>
+      <input id="facilitator-pass" type="password" autocomplete="current-password" required>
+      <button type="submit" disabled>Sign in</button>
+    </form>
+    <p id="error" role="alert" hidden></p>
+    <section id="dashboard" hidden>
+      <div class="header">
+        <span id="sync-status" role="status">Connecting…</span>
+        <button id="sign-out" type="button">Sign out</button>
+      </div>
+      <div id="totals" class="totals"></div>
+      <div class="table-wrap">
+        <table aria-label="Participant workshop progress">
+          <thead><tr><th scope="col">Participant</th><th scope="col">Modules marked complete</th><th scope="col">Status</th><th scope="col">Last progress update</th></tr></thead>
+          <tbody id="participant-rows"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

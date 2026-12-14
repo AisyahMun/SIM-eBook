@@ -405,6 +405,15 @@ button, input, select, textarea { font-family: inherit; }
   gap: var(--space-xs);
 }
 
+.sidebar-footer > [hidden] { display: none; }
+
+#admin-controls > * {
+  width: 100%;
+  margin-bottom: var(--space-xs);
+}
+
+#admin-controls > a { text-decoration: none; }
+
 /* Main Presentation Canvas */
 .main-wrap {
   display: flex;
@@ -1039,7 +1048,7 @@ table.data-table td.label-col {
 </head>
 <body>
 
-<!-- 1. PASSWORD-PROTECTED COVER PAGE -->
+<!-- 1. PARTICIPANT SIGN-IN -->
 <div id="cover-overlay" class="cover-overlay" role="dialog" aria-modal="true" aria-labelledby="cover-heading">
   <div class="cover-card">
     <div class="cover-hero">
@@ -1064,20 +1073,16 @@ table.data-table td.label-col {
       </div>
     </div>
     <div class="cover-auth">
-      <h2>Unlock Presentation</h2>
-      <p style="margin:0;color:var(--on-surface-variant);font-size:0.9rem;">Enter the workshop access code to open the presentation, module dashboard, interactive simulations, and prompt library.</p>
-      <form onsubmit="handleUnlock(event)">
-        <label class="field-label" for="pass-input">Access Password</label>
-        <input id="pass-input" class="text-input" type="password" autocomplete="off" placeholder="Enter password..." required>
-        <div style="margin-top:var(--space-md);display:flex;gap:var(--space-sm);flex-wrap:wrap;">
-          <button type="submit" class="btn btn-primary" style="flex:1;">Unlock &amp; Enter</button>
-          <button type="button" class="btn btn-secondary" onclick="fillDemoPassword()">Use Demo Code</button>
-        </div>
+      <h2>Workshop sign-in</h2>
+      <p>Use your assigned ID (P1–P25) and passcode. Administrators sign in with ADMIN.</p>
+      <form id="participant-login">
+        <label class="field-label" for="participant-id">Sign-in ID</label>
+        <input id="participant-id" class="text-input" autocomplete="username" placeholder="P1" maxlength="5" required>
+        <label class="field-label" for="pass-input">Passcode</label>
+        <input id="pass-input" class="text-input" type="password" autocomplete="current-password" required>
+        <button type="submit" class="btn btn-primary" style="margin-top:1rem;">Sign in</button>
       </form>
-      <div id="auth-error" class="auth-error" role="alert">Incorrect password. Check the workshop hint below and try again.</div>
-      <div class="hint-box">
-        <strong>Demo Password Hint:</strong> Enter <code>EBOOK2026</code> (or <code>SIM2026</code>) to unlock immediately.
-      </div>
+      <div id="auth-error" class="auth-error" role="alert"></div>
     </div>
   </div>
 </div>
@@ -1103,9 +1108,14 @@ table.data-table td.label-col {
     <ul id="nav-list" class="nav-list"></ul>
 
     <div class="sidebar-footer">
-      <button type="button" class="btn btn-outline btn-sm" onclick="toggleUnlockAll(this)">Unlock All (Preview Mode)</button>
-      <button type="button" class="btn btn-outline btn-sm" onclick="resetAllProgress(this)">Reset Progress</button>
-      <button type="button" class="btn btn-outline btn-sm" onclick="lockPresentation()">Lock Cover Screen</button>
+      <span id="participant-label" style="color:var(--on-navy-muted);"></span>
+      <div id="admin-controls" hidden>
+        <button id="admin-preview" type="button" class="btn btn-outline btn-sm">Unlock All (Preview Mode)</button>
+        <button id="admin-reset" type="button" class="btn btn-outline btn-sm">Reset Progress</button>
+        <button id="admin-lock" type="button" class="btn btn-outline btn-sm">Lock Cover Screen</button>
+        <a href="./facilitator.html" class="btn btn-outline btn-sm">Live Completion Dashboard</a>
+      </div>
+      <button id="participant-signout" type="button" class="btn btn-outline btn-sm">Sign out</button>
     </div>
   </aside>
 
@@ -1832,7 +1842,9 @@ table.data-table td.label-col {
 
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
-<api-shim></api-shim>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="./workshop-config.js"></script>
+<script src="./workshop-auth.js"></script>
 <script>
 // ==================== SECURITY & ANTI-COPY LOCK ====================
 (function initPageLock() {
@@ -2136,89 +2148,126 @@ const MODULE_CARDS = [
 ];
 
 let appState = {
-  unlocked: false,
   currentView: 'intro',
   completedModules: [],
-  previewUnlockAll: false,
   visitedTabs: {},
   simProgress: {}
 };
 
-// ==================== STATE PERSISTENCE ====================
-async function saveState() {
+// ==================== PARTICIPANT SIGN-IN ====================
+let workshopClient;
+let participantId;
+let adminSignedIn = false;
+let previewUnlockAll = false;
+
+function showLoginError(message) {
+  const error = document.getElementById('auth-error');
+  error.textContent = message;
+  error.classList.toggle('is-visible', Boolean(message));
+}
+
+function applyCompletionCount(count) {
+  appState.completedModules = Array.from({ length: count }, (_, index) => 'm' + (index + 1));
+}
+
+async function openWorkshop(user) {
+  const assignedId = user?.app_metadata?.workshop_participant;
+  const admin = isWorkshopAdmin(user);
+  if (!admin && !isParticipantId(assignedId)) {
+    throw new Error('Use an assigned workshop account.');
+  }
+  if (!admin) {
+    const { data, error } = await workshopClient.rpc('record_workshop_progress', { module_number: 0 });
+    if (error) throw new Error('Could not load workshop progress. Try signing in again.');
+    applyCompletionCount(data);
+  }
+  participantId = admin ? null : assignedId;
+  adminSignedIn = admin;
+  document.getElementById('admin-controls').hidden = !admin;
+  document.getElementById('participant-signout').hidden = admin;
+  document.getElementById('participant-label').textContent = 'Signed in as ' + (admin ? 'ADMIN' : participantId);
+  document.getElementById('cover-overlay').classList.add('is-hidden');
+  document.getElementById('app-shell').classList.remove('is-locked');
+  renderAll();
+}
+
+async function handleUnlock(event) {
+  event.preventDefault();
+  const submit = event.submitter;
+  const id = document.getElementById('participant-id').value.trim().toUpperCase();
+  const pass = document.getElementById('pass-input');
+  if (!isParticipantId(id) && id !== 'ADMIN') {
+    showLoginError('Enter an ID from P1 to P25, or ADMIN.');
+    return;
+  }
+  showLoginError('');
+  submit.disabled = true;
   try {
-    if (window.notebookAppApi && typeof window.notebookAppApi.setAppState === 'function') {
-      await window.notebookAppApi.setAppState(appState);
-    }
-  } catch (err) { /* ignore persistence errors */ }
+    const user = await signInToWorkshop(workshopClient, id, pass.value);
+    await openWorkshop(user);
+    pass.value = '';
+  } catch (error) {
+    showLoginError(error.message);
+  } finally {
+    submit.disabled = false;
+  }
 }
 
 async function initApp() {
-  try {
-    if (window.notebookAppApi && typeof window.notebookAppApi.getAppState === 'function') {
-      const saved = await window.notebookAppApi.getAppState();
-      if (saved && typeof saved === 'object') {
-        appState = Object.assign(appState, saved);
-      }
-    }
-  } catch (err) { /* default state */ }
-
-  if (appState.unlocked) {
-    showPresentation();
-  }
   hydratePromptSlots();
+  const form = document.getElementById('participant-login');
+  const submit = form.querySelector('button');
+  submit.disabled = true;
+  try {
+    workshopClient = createWorkshopClient();
+    form.addEventListener('submit', handleUnlock);
+    document.getElementById('participant-signout').addEventListener('click', signOutWorkshop);
+    document.getElementById('admin-preview').addEventListener('click', toggleAdminPreview);
+    document.getElementById('admin-reset').addEventListener('click', resetAdminPreview);
+    document.getElementById('admin-lock').addEventListener('click', event => {
+      if (adminSignedIn) signOutWorkshop(event);
+    });
+    const { data, error } = await workshopClient.auth.getSession();
+    if (error) throw error;
+    if (data.session) await openWorkshop(data.session.user);
+  } catch (error) {
+    showLoginError(error.message);
+  } finally {
+    submit.disabled = !workshopClient;
+  }
+}
+
+async function signOutWorkshop(event) {
+  const button = event.currentTarget;
+  button.disabled = true;
+  try {
+    const { error } = await workshopClient.auth.signOut({ scope: 'local' });
+    if (error) throw error;
+    location.reload();
+  } catch {
+    showToast('Could not sign out. Please try again.');
+    button.disabled = false;
+  }
+}
+
+function toggleAdminPreview(event) {
+  if (!adminSignedIn) return;
+  previewUnlockAll = !previewUnlockAll;
+  event.currentTarget.textContent = previewUnlockAll ? 'Enforce Sequential Lock' : 'Unlock All (Preview Mode)';
+  if (appState.currentView.startsWith('m') && !isModuleUnlocked(appState.currentView)) {
+    appState.currentView = 'intro';
+  }
   renderAll();
-  if (window.notebookAppApi && typeof window.notebookAppApi.notifyAppReady === 'function') {
-    window.notebookAppApi.notifyAppReady();
-  }
 }
 
-// ==================== PASSWORD COVER HANDLERS ====================
-function fillDemoPassword() {
-  const input = document.getElementById('pass-input');
-  if (input) {
-    input.value = 'EBOOK2026';
-    input.focus();
-  }
-}
-
-function handleUnlock(event) {
-  event.preventDefault();
-  const input = document.getElementById('pass-input');
-  const err = document.getElementById('auth-error');
-  const val = (input ? input.value : '').trim().toUpperCase();
-  if (val === 'EBOOK2026' || val === 'SIM2026') {
-    if (err) err.classList.remove('is-visible');
-    appState.unlocked = true;
-    saveState();
-    showPresentation();
-    renderAll();
-  } else {
-    if (err) err.classList.add('is-visible');
-  }
-}
-
-function showPresentation() {
-  const cover = document.getElementById('cover-overlay');
-  const shell = document.getElementById('app-shell');
-  if (cover) cover.classList.add('is-hidden');
-  if (shell) shell.classList.remove('is-locked');
-}
-
-function lockPresentation() {
-  appState.unlocked = false;
-  saveState();
-  const cover = document.getElementById('cover-overlay');
-  const shell = document.getElementById('app-shell');
-  const input = document.getElementById('pass-input');
-  if (input) input.value = '';
-  if (cover) cover.classList.remove('is-hidden');
-  if (shell) shell.classList.add('is-locked');
+function resetAdminPreview() {
+  if (!adminSignedIn) return;
+  if (window.confirm('Reset progress for this admin preview?')) location.reload();
 }
 
 // ==================== LOCKING & PROGRESS LOGIC ====================
 function isModuleUnlocked(modId) {
-  if (appState.previewUnlockAll) return true;
+  if (adminSignedIn && previewUnlockAll) return true;
   if (modId === 'm1') return true;
   const num = parseInt(modId.replace('m', ''), 10);
   if (isNaN(num)) return true;
@@ -2234,50 +2283,29 @@ function getModuleProgress(modId) {
   return pct;
 }
 
-function completeModule(modId) {
-  if (!appState.completedModules.includes(modId)) {
+async function completeModule(modId, button) {
+  if (!isModuleUnlocked(modId) || appState.completedModules.includes(modId)) return;
+  if (adminSignedIn) {
     appState.completedModules.push(modId);
-    saveState();
     renderAll();
-    const num = parseInt(modId.replace('m', ''), 10);
-    if (num < 6) {
-      showToast(`Module ${num} completed! Module ${num + 1} is now unlocked.`);
-    } else {
-      showToast('All 6 modules completed! Workshop presentation complete.');
-    }
-  }
-}
-
-function toggleUnlockAll(btn) {
-  appState.previewUnlockAll = !appState.previewUnlockAll;
-  saveState();
-  renderAll();
-  if (btn) btn.textContent = appState.previewUnlockAll ? 'Enforce Sequential Lock' : 'Unlock All (Preview Mode)';
-  showToast(appState.previewUnlockAll ? 'All modules unlocked for preview.' : 'Sequential module locking restored.');
-}
-
-function resetAllProgress(btn) {
-  if (btn.dataset.armed !== 'true') {
-    btn.dataset.armed = 'true';
-    btn.textContent = 'Click again to confirm reset';
-    setTimeout(function () {
-      if (btn) {
-        btn.dataset.armed = 'false';
-        btn.textContent = 'Reset Progress';
-      }
-    }, 3500);
+    showToast('Module marked complete in admin preview.');
     return;
   }
-  btn.dataset.armed = 'false';
-  btn.textContent = 'Reset Progress';
-  appState.completedModules = [];
-  appState.visitedTabs = {};
-  appState.simProgress = {};
-  appState.previewUnlockAll = false;
-  appState.currentView = 'intro';
-  saveState();
-  renderAll();
-  showToast('Workshop progress reset to Module 1.');
+  if (!participantId) return;
+  button.disabled = true;
+  const moduleNumber = Number(modId.slice(1));
+  try {
+    const { data, error } = await workshopClient.rpc('record_workshop_progress', {
+      module_number: moduleNumber
+    });
+    if (error) throw error;
+    applyCompletionCount(data);
+    renderAll();
+    showToast(data === 6 ? 'All 6 modules completed.' : 'Module ' + moduleNumber + ' completion saved.');
+  } catch {
+    showToast('Completion could not be confirmed. Reconnect and try again.');
+    button.disabled = false;
+  }
 }
 
 function navigateTo(viewId) {
@@ -2290,7 +2318,6 @@ function navigateTo(viewId) {
   if (viewId.startsWith('m')) {
     recordVisit(viewId, 'main');
   }
-  saveState();
   renderAll();
   const sidebar = document.getElementById('sidebar');
   if (sidebar) sidebar.classList.remove('is-open');
@@ -2329,7 +2356,6 @@ function switchHTab(btn, groupId, panelId, modId) {
   if (target) target.classList.add('is-active');
   if (modId) {
     recordVisit(modId, panelId);
-    saveState();
     updateHeaderProgress(modId);
   }
 }
@@ -2344,7 +2370,6 @@ function switchVTab(btn, groupId, panelId, modId) {
   if (target) target.classList.add('is-active');
   if (modId) {
     recordVisit(modId, panelId);
-    saveState();
     updateHeaderProgress(modId);
   }
 }
@@ -2459,7 +2484,6 @@ function runSourceSim(choice, btn) {
     fb.className = 'sim-feedback is-visible is-pass';
     fb.innerHTML = `<strong>Correct Classification: Visual / Design Reference.</strong><br>An external visual guide (such as <em>The Illustrated Transformer</em> by Jay Alammar) inspires visual-first explanation only—it never governs academic scope unless separately authorised. Meanwhile, your syllabus is an <strong>Authoritative Academic Source</strong>, and lecture slides are <strong>Supporting Content</strong>.`;
     appState.simProgress.m1 = true;
-    saveState();
     updateHeaderProgress('m1');
   } else {
     fb.className = 'sim-feedback is-visible is-warn';
@@ -2479,7 +2503,6 @@ function runBlueprintSim(choice, btn) {
     fb.className = 'sim-feedback is-visible is-pass';
     fb.innerHTML = `<strong>Correct Gate Decision: HOLD.</strong><br>Missing an exact approved learning outcome is an essential academic blocker. Under Stage 1 rules, you must never guess or rewrite an outcome—issue <strong>HOLD</strong> (or one consolidated blocker question) until the exact wording is confirmed.`;
     appState.simProgress.m2 = true;
-    saveState();
     updateHeaderProgress('m2');
   } else {
     fb.className = 'sim-feedback is-visible is-warn';
@@ -2500,7 +2523,6 @@ function run5SSim(mode, btn) {
   } else {
     fb.innerHTML = `<strong>5S-Compliant eBook Rewrite (Passes Gate A):</strong><br><em>"Welcome to Topic 2.1 (90 mins: 45m read · 30m task · 15m check). Imagine you are investigating why hybrid staff burn out. Use the embedded 3-Row Design Table below—everything you need is right here—then test your choice in Self-Check 2.1 with immediate diagnostic feedback."</em><br><span style="color:var(--tertiary);">All 5S active:</span> Conversational "you", bundled table, explicit time roadmap, motivating scenario, and diagnostic feed-forward.`;
     appState.simProgress.m3 = true;
-    saveState();
     updateHeaderProgress('m3');
   }
 }
@@ -2520,7 +2542,6 @@ function previewMcedsBlock(type, btn) {
     target.innerHTML = `<div style="margin:var(--space-sm) 0;"><div style="background:var(--secondary);color:var(--on-primary);padding:4px 10px;font-family:var(--font-label);font-size:0.75rem;font-weight:600;">MINI ACTIVITY 1: APPLY THE CONCEPT</div><p style="font-size:0.85rem;margin:8px 0;">Instructions sit on the white page background followed by an editable response table:</p><table class="data-table teal-head"><tr><th>Step</th><th>Your Response</th></tr><tr><td class="label-col">1. Problem</td><td>[Editable learner field]</td></tr></table></div>`;
   }
   appState.simProgress.m4 = true;
-  saveState();
   updateHeaderProgress('m4');
 }
 
@@ -2536,7 +2557,6 @@ function runReleaseSim(choice, btn) {
     fb.className = 'sim-feedback is-visible is-pass';
     fb.innerHTML = `<strong>Correct Release Recommendation: READY FOR HUMAN TESTING.</strong><br>Automated QA and AI visual inspection are NOT human testing. You may only output <strong>RELEASE READY</strong> after documented learner, lecturer, device, print, and accessibility evidence has actually been supplied.`;
     appState.simProgress.m5 = true;
-    saveState();
     updateHeaderProgress('m5');
   } else {
     fb.className = 'sim-feedback is-visible is-warn';
@@ -2559,7 +2579,6 @@ function checkAtOnceConditions() {
     out.innerHTML = `<strong>${count} / 5 Conditions Met:</strong> Use the <strong>Topic-by-Topic Loop (Stage 2)</strong>. Drafting multi-topic modules or complex activities all at once compounds errors across the book.`;
   }
   appState.simProgress.m6 = true;
-  saveState();
   updateHeaderProgress('m6');
 }
 
@@ -2719,10 +2738,10 @@ function renderModuleFooterInner(modId, num) {
   const nextLabel = num < 6 ? `Proceed to Module ${num + 1} →` : 'Return to Module Dashboard →';
   return `<button type="button" class="btn btn-secondary" onclick="navigateTo('dashboard')">← Dashboard</button>
     <div style="display:flex;gap:var(--space-sm);flex-wrap:wrap;">
-      <button type="button" class="btn ${done ? 'btn-success' : 'btn-navy'}" onclick="completeModule('${modId}')">
+      <button type="button" class="btn ${done ? 'btn-success' : 'btn-navy'}" onclick="completeModule('${modId}', this)">
         ${done ? `✓ Module ${num} Completed` : `Mark Module ${num} Complete & Unlock Next`}
       </button>
-      ${done || appState.previewUnlockAll ? `<button type="button" class="btn btn-primary" onclick="navigateTo('${nextId}')">${nextLabel}</button>` : ''}
+      ${done || (adminSignedIn && previewUnlockAll) ? `<button type="button" class="btn btn-primary" onclick="navigateTo('${nextId}')">${nextLabel}</button>` : ''}
     </div>`;
 }
 
